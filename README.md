@@ -4,6 +4,14 @@
 
 <p align="center" style="color: #808080">更好的网易我的世界启动器</p>
 
+# 推荐项目
+第三方发烧平台(简洁/轻量/美观), 项目地址: https://github.com/daijunhaoMinecraft/FeverLauncherClient
+<div align="center">
+
+![Image](https://github.com/daijunhaoMinecraft/FeverLauncherClient/raw/master/Image/README/draw_1.png)
+
+</div>
+
 # 时间表
 **2026/09/19 17:03:00 恢复项目, 但是作者开学因此无法经常更新**
 <br/>2026/09/14 21:30:00 因作者临时有事停止维护项目至 2026/09/19 日下午
