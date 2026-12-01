@@ -17,17 +17,17 @@ public class ExitPop : IMethodHook
     {
     }
 
-    [HookMethod("WPFLauncher.ViewModel.LobbyGame.jp", "o", "ExitRoomPrivate")]
+    [HookMethod("WPFLauncher.ViewModel.LobbyGame.jr", "o", "ExitRoomPrivate")]
     private void ExitRoom(object args)
     {
-        if (!WpfConfig.SkipExitConfirmation || WpfConfig.RoomInfo.entity.allow_save || WpfConfig.RoomInfo.entity.owner_id == azf<arg>.Instance.User.Id)
+        if (!WpfConfig.SkipExitConfirmation || WpfConfig.RoomInfo.entity.allow_save || WpfConfig.RoomInfo.entity.owner_id == azi<arj>.Instance.User.Id)
         {
             ExitRoomPrivate(args);
             return;
         }
 
         // 使用反射方法直接关闭
-        var lobbyGameRoomManagerView = azf<apn>.Instance.k<LobbyGameRoomManagerView>();
+        var lobbyGameRoomManagerView = azi<apq>.Instance.k<LobbyGameRoomManagerView>();
         if (lobbyGameRoomManagerView != null)
         {
             // 使用Dispatcher确保在UI线程上访问DataContext

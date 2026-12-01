@@ -243,7 +243,7 @@ public class PacketDeserializer
 
                     value = list;
                 }
-                else if (!(type == typeof(List<ahj.g>)) && type == typeof(List<ahj.h>))
+                else if (!(type == typeof(List<ahl.g>)) && type == typeof(List<ahl.h>))
                 {
                 }
 

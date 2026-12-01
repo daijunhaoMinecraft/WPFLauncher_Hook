@@ -15,7 +15,7 @@ namespace Mcl.Core.Dotnetdetour.Features.GameTweaks;
 
 public class OptimizeDeleteFile : IMethodHook
 {
-    [HookMethod("WPFLauncher.Model.Game.ale", "a", "DeleteGame")]
+    [HookMethod("WPFLauncher.Model.Game.alh", "a", "DeleteGame")]
     private void DeleteGameHook(object aleInstance)
     {
         PluginLog.Info("Game", "触发 DeleteGameHook，开始解析目标路径...");
@@ -41,7 +41,7 @@ public class OptimizeDeleteFile : IMethodHook
         var exeDirName = (string)exeDirNameProp.GetValue(iInstance);
 
         // 3. 通过反射获取 aov 的静态字段 c
-        var aovCField = typeof(aov).GetField("c", BindingFlags.Public | BindingFlags.Static);
+        var aovCField = typeof(aoy).GetField("c", BindingFlags.Public | BindingFlags.Static);
         if (aovCField == null)
         {
             PluginLog.Error("Game", "反射获取静态字段 'aov.c' 失败，Hook 提前退出。");
@@ -54,7 +54,7 @@ public class OptimizeDeleteFile : IMethodHook
         var targetPath = basePath + "Cpp\\" + exeDirName;
         PluginLog.Info("Game", $"成功解析目标基岩版路径: {targetPath}");
 
-        var res = uz.q("检测到版本更新, 请选择你基岩版本体的操作", "", "重命名", "删除");
+        var res = vb.q("检测到版本更新, 请选择你基岩版本体的操作", "", "重命名", "删除");
 
         if (res == MessageBoxResult.OK)
         {

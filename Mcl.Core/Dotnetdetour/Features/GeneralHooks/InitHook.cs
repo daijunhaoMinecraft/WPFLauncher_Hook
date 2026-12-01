@@ -46,7 +46,7 @@ public class InitHook : IMethodHook
     }
 
 
-    [HookMethod("WPFLauncher.Manager.arf", "a", "InitMpay")]
+    [HookMethod("WPFLauncher.Manager.ari", "a", "InitMpay")]
     public void InitMpayHook(Action<int> startAction)
     {
         try
@@ -99,7 +99,7 @@ public class InitHook : IMethodHook
         {
             if (File.Exists(ConfigManager.ConfigFilePath))
             {
-                var res = uz.q("检测到配置文件，是否直接加载运行?", "启动选择", "直接加载", "进入设置");
+                var res = vb.q("检测到配置文件，是否直接加载运行?", "启动选择", "直接加载", "进入设置");
                 if (res != MessageBoxResult.OK) ShowConfigWindow();
             }
             else

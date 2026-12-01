@@ -11,7 +11,7 @@ namespace Mcl.Core.Dotnetdetour.Features.AntiCheatBypass;
 public class VapeDetect : IMethodHook
 {
     //去除VAPE检测
-    [HookMethod("WPFLauncher.Util.tv", "a", "No_Vape")]
+    [HookMethod("WPFLauncher.Util.tx", "a", "No_Vape")]
     public static Tuple<string, string> a(string gbp)
     {
         if (WpfConfig.EnableWebServer)

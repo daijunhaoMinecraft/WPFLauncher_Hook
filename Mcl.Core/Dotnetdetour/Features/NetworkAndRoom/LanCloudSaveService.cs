@@ -70,7 +70,7 @@ internal static class LanCloudSaveService
     private static readonly object OperationGate = new object();
     private static readonly LanCloudSaveLinkStore LinkStore = LanCloudSaveLinkStore.CreateDefault();
     private static readonly Type CloudSaveProtocolType =
-        typeof(aqa).Assembly.GetType("WPFLauncher.Network.Protocol.CloudSave.afg");
+        typeof(aqd).Assembly.GetType("WPFLauncher.Network.Protocol.CloudSave.afi");
     private static readonly HashSet<string> ExitPrompts =
         new HashSet<string>(StringComparer.Ordinal);
     private static string _busyGameId;
@@ -133,7 +133,7 @@ internal static class LanCloudSaveService
         var client = game.ClientCloudSave;
         var server = game.ServerCloudSave;
         state.HasCloudSave = client != null && server != null;
-        state.Busy = client != null && client.State > aia.a;
+        state.Busy = client != null && client.State > aic.a;
         state.CanUpload = state.LocalSaveExists && !state.Busy &&
                           game.Status != GStatus.PLAYING && game.Status != GStatus.DOWNLOADING;
         state.CanDownload = state.HasCloudSave && !state.Busy &&
@@ -187,7 +187,7 @@ internal static class LanCloudSaveService
         if (!TryBeginOperation(game, out operationError))
             return LanCloudSaveOperationResult.Fail(operationError);
 
-        aid activeClient = null;
+        aif activeClient = null;
         try
         {
             if (!ValidateGame(game, true, out operationError))
@@ -208,7 +208,7 @@ internal static class LanCloudSaveService
                 activeClient = client;
             }
 
-            if (client.State != aia.a)
+            if (client.State != aic.a)
                 return LanCloudSaveOperationResult.Fail(DescribeBusyState(client.State));
 
             client.Name = game.Name;
@@ -219,12 +219,12 @@ internal static class LanCloudSaveService
             var result = client.i();
             if (result != 0)
             {
-                client.State = aia.a;
+                client.State = aic.a;
                 client.Down.PackageSize = 0;
                 return LanCloudSaveOperationResult.Fail(DescribeUploadFailure(result));
             }
 
-            client.State = aia.a;
+            client.State = aic.a;
             client.IsChange = false;
             SynchronizeServerAid(client, server, game);
             TrySetLink(game, client.ID);
@@ -235,8 +235,8 @@ internal static class LanCloudSaveService
         }
         catch (Exception exception)
         {
-            if (activeClient != null && activeClient.State > aia.a)
-                activeClient.State = aia.a;
+            if (activeClient != null && activeClient.State > aic.a)
+                activeClient.State = aic.a;
             PluginLog.Error("CloudSave", exception, "Uploading the LAN cloud save failed.");
             return LanCloudSaveOperationResult.Fail("上传云存档失败: " + exception.Message);
         }
@@ -253,7 +253,7 @@ internal static class LanCloudSaveService
         if (!TryBeginOperation(game, out operationError))
             return LanCloudSaveOperationResult.Fail(operationError);
 
-        aid activeClient = null;
+        aif activeClient = null;
         try
         {
             if (!ValidateGame(game, true, out operationError))
@@ -272,7 +272,7 @@ internal static class LanCloudSaveService
             var client = game.ClientCloudSave;
             var server = game.ServerCloudSave;
             activeClient = client;
-            if (client.State != aia.a)
+            if (client.State != aic.a)
                 return LanCloudSaveOperationResult.Fail(DescribeBusyState(client.State));
 
             if (server.Parts == null || server.Parts.Count == 0)
@@ -284,10 +284,10 @@ internal static class LanCloudSaveService
                     return LanCloudSaveOperationResult.Fail("云端分片信息不可用，请重新打开页面后重试。");
             }
 
-            client.State = aia.d;
+            client.State = aic.d;
             client.Down.TotalSize = (int)Math.Max(0, client.Size);
             var result = client.x();
-            client.State = aia.a;
+            client.State = aic.a;
             client.Down.PackageSize = 0;
 
             if (result != 0)
@@ -297,7 +297,7 @@ internal static class LanCloudSaveService
             client.Version = server.Version;
             client.IsChange = false;
             client.IsSyncProperty = true;
-            game.CloudStatus = apk.b;
+            game.CloudStatus = apn.b;
             game.IsSaveExist = !string.IsNullOrEmpty(game.SavePath) && Directory.Exists(game.SavePath);
             game.dh();
             PersistCloudIndex();
@@ -306,8 +306,8 @@ internal static class LanCloudSaveService
         }
         catch (Exception exception)
         {
-            if (activeClient != null && activeClient.State > aia.a)
-                activeClient.State = aia.a;
+            if (activeClient != null && activeClient.State > aic.a)
+                activeClient.State = aic.a;
             PluginLog.Error("CloudSave", exception, "Downloading the LAN cloud save failed.");
             return LanCloudSaveOperationResult.Fail("下载云存档失败: " + exception.Message);
         }
@@ -325,9 +325,9 @@ internal static class LanCloudSaveService
 
         try
         {
-            var manager = azf<apn>.Instance.k<CloudSaveManagerView>();
+            var manager = azi<apq>.Instance.k<CloudSaveManagerView>();
             if (manager == null)
-                manager = azf<apn>.Instance.c<CloudSaveManagerView>(vx.a(), azc.c);
+                manager = azi<apq>.Instance.c<CloudSaveManagerView>(vz.a(), azf.c);
 
             manager.ShowInTaskbar = true;
             manager.WindowState = WindowState.Normal;
@@ -386,7 +386,7 @@ internal static class LanCloudSaveService
             var timestamp = (ulong)DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
             if (client != null)
             {
-                if (client.State > aia.a) return;
+                if (client.State > aic.a) return;
 
                 client.LastPlayTime = timestamp;
                 client.IsChange = true;
@@ -405,10 +405,10 @@ internal static class LanCloudSaveService
                 return;
             }
 
-            var cloud = azf<aqa>.Instance;
+            var cloud = azi<aqd>.Instance;
             if (!HasCloudSaveSlot(cloud)) return;
 
-            var pending = aqa.i(game);
+            var pending = aqd.i(game);
             if (pending == null || pending.IsNeverNote) return;
 
             pending.LastPlayTime = timestamp;
@@ -485,20 +485,20 @@ internal static class LanCloudSaveService
         }
     }
 
-    private static bool HasCloudSaveSlot(aqa cloud)
+    private static bool HasCloudSaveSlot(aqd cloud)
     {
-        var user = azf<arg>.Instance.User;
+        var user = azi<arj>.Instance.User;
         return user.IsVip
             ? cloud.CloudSaveNumber < cloud.LimitNumber + cloud.VipLimitNumber
             : cloud.NormalCloudSaveNumber < cloud.LimitNumber;
     }
 
-    private static bool? ShowExitUploadDialog(string cloudSaveId, aid pending)
+    private static bool? ShowExitUploadDialog(string cloudSaveId, aif pending)
     {
         bool? result = null;
         RunOnUiThread(() =>
         {
-            var view = azf<apn>.Instance.e<CloudConfirmUploadView>(vx.a(), azc.c);
+            var view = azi<apq>.Instance.e<CloudConfirmUploadView>(vz.a(), azf.c);
             if (!string.IsNullOrWhiteSpace(cloudSaveId))
                 view.b(cloudSaveId);
             else if (pending != null)
@@ -525,7 +525,7 @@ internal static class LanCloudSaveService
 
         RunOnUiThread(() =>
         {
-            var owner = Window.GetWindow(vx.a());
+            var owner = Window.GetWindow(vz.a());
             if (owner == null)
                 MessageBox.Show(result.Message, "上传云存档", MessageBoxButton.OK, MessageBoxImage.Error);
             else
@@ -564,16 +564,16 @@ internal static class LanCloudSaveService
 
     private static bool TryCreateCloudRecord(
         GameM game,
-        out aid client,
-        out aid server,
+        out aif client,
+        out aif server,
         out string error)
     {
         client = null;
         server = null;
         error = null;
 
-        var cloud = azf<aqa>.Instance;
-        if (!azf<arg>.Instance.User.IsVip)
+        var cloud = azi<aqd>.Instance;
+        if (!azi<arj>.Instance.User.IsVip)
         {
             if (cloud.NormalCloudSaveNumber >= cloud.LimitNumber)
             {
@@ -606,7 +606,7 @@ internal static class LanCloudSaveService
                 return false;
             }
 
-            server = new aid
+            server = new aif
             {
                 ID = createdId,
                 Name = game.Name,
@@ -616,10 +616,10 @@ internal static class LanCloudSaveService
                 Version = 0,
                 UpdateTime = 0,
                 IsChange = false,
-                State = aia.a
+                State = aic.a
             };
 
-            client = aqa.i(game);
+            client = aqd.i(game);
             if (client == null)
             {
                 error = "创建云存档失败：无法为本地联机房间建立云端对象。";
@@ -634,7 +634,7 @@ internal static class LanCloudSaveService
             client.Version = 0;
             client.UpdateTime = 0;
             client.IsChange = true;
-            client.State = aia.a;
+            client.State = aic.a;
             PopulateMetadata(client, game);
 
             EnsureCloudDictionaries(cloud);
@@ -667,7 +667,7 @@ internal static class LanCloudSaveService
         error = null;
         if (!IsLanGame(game)) return false;
 
-        var cloud = azf<aqa>.Instance;
+        var cloud = azi<aqd>.Instance;
         if (game.ClientCloudSave != null && game.ServerCloudSave != null) return true;
 
         string cloudSaveId;
@@ -679,7 +679,7 @@ internal static class LanCloudSaveService
         if (!serverKnown && refreshIfMissing)
             TryRefreshServerCloudSaves(out refreshed);
 
-        aid server;
+        aif server;
         if (!cloud.ServerCloudSaveDict.TryGetValue(cloudSaveId, out server))
         {
             if (refreshed)
@@ -708,9 +708,9 @@ internal static class LanCloudSaveService
         return true;
     }
 
-    private static aid BuildClientAid(aid server, GameM game)
+    private static aif BuildClientAid(aif server, GameM game)
     {
-        var client = new aid
+        var client = new aif
         {
             ID = server.ID,
             Name = server.Name,
@@ -720,7 +720,7 @@ internal static class LanCloudSaveService
             Version = server.Version,
             UpdateTime = server.UpdateTime,
             IsChange = false,
-            State = aia.a,
+            State = aic.a,
             Character = server.Character,
             PictureID = server.PictureID,
             ComponentList = CopyList(server.ComponentList),
@@ -742,7 +742,7 @@ internal static class LanCloudSaveService
         return client;
     }
 
-    private static void PopulateMetadata(aid client, GameM game)
+    private static void PopulateMetadata(aif client, GameM game)
     {
         var config = game.GameCfg;
         if (config != null)
@@ -763,7 +763,7 @@ internal static class LanCloudSaveService
         client.TotalGamePlayTime = game.TotalPlayTime;
     }
 
-    private static void ApplyDownloadedMetadata(GameM game, aid server)
+    private static void ApplyDownloadedMetadata(GameM game, aif server)
     {
         var config = game.GameCfg;
         if (config != null)
@@ -782,16 +782,16 @@ internal static class LanCloudSaveService
             if (!string.IsNullOrWhiteSpace(server.Character))
             {
                 if (game.RoleList == null || game.RoleList.Count == 0)
-                    game.RoleList = new System.Collections.ObjectModel.ObservableCollection<ail>();
+                    game.RoleList = new System.Collections.ObjectModel.ObservableCollection<aio>();
                 if (game.RoleList.Count == 0)
-                    game.RoleList.Add(new ail(server.Character));
+                    game.RoleList.Add(new aio(server.Character));
                 else
                     game.RoleList[0].Name = server.Character;
-                config.RoleList = new List<ail>(game.RoleList);
+                config.RoleList = new List<aio>(game.RoleList);
             }
 
             config.AllowCheat = server.IsCheat;
-            config.GameModeIdx = app.a(server.GameMode);
+            config.GameModeIdx = aps.a(server.GameMode);
             config.LastPlayTime = server.LastPlayTime;
             config.TotalPlayTime = server.TotalGamePlayTime;
             config.Save();
@@ -801,7 +801,7 @@ internal static class LanCloudSaveService
         game.TotalPlayTime = server.TotalGamePlayTime;
     }
 
-    private static void SynchronizeServerAid(aid client, aid server, GameM game)
+    private static void SynchronizeServerAid(aif client, aif server, GameM game)
     {
         server.ID = client.ID;
         server.Name = client.Name;
@@ -821,13 +821,13 @@ internal static class LanCloudSaveService
         refreshed = false;
         try
         {
-            var userId = azf<arg>.Instance.User.UserID.ToString(CultureInfo.InvariantCulture);
+            var userId = azi<arj>.Instance.User.UserID.ToString(CultureInfo.InvariantCulture);
             if (string.IsNullOrWhiteSpace(userId)) return false;
 
-            var fetched = new ConcurrentDictionary<string, aid>();
+            var fetched = new ConcurrentDictionary<string, aif>();
             if (RefreshRemoteCloudSaveList(userId, ref fetched) != 0) return false;
 
-            var cloud = azf<aqa>.Instance;
+            var cloud = azi<aqd>.Instance;
             EnsureCloudDictionaries(cloud);
             foreach (var pair in fetched)
             {
@@ -837,7 +837,7 @@ internal static class LanCloudSaveService
                     continue;
                 }
 
-                aid existing;
+                aif existing;
                 if (cloud.ServerCloudSaveDict.TryGetValue(pair.Key, out existing) &&
                     (existing.Parts == null || existing.Parts.Count == 0) &&
                     pair.Value.Parts != null && pair.Value.Parts.Count > 0)
@@ -861,7 +861,7 @@ internal static class LanCloudSaveService
     {
         try
         {
-            azf<aqa>.Instance.v();
+            azi<aqd>.Instance.v();
         }
         catch (Exception exception)
         {
@@ -869,18 +869,18 @@ internal static class LanCloudSaveService
         }
     }
 
-    private static void EnsureCloudDictionaries(aqa cloud)
+    private static void EnsureCloudDictionaries(aqd cloud)
     {
         if (cloud.ServerCloudSaveDict == null)
-            cloud.ServerCloudSaveDict = new ConcurrentDictionary<string, aid>();
+            cloud.ServerCloudSaveDict = new ConcurrentDictionary<string, aif>();
         if (cloud.ClientCloudSaveDict == null)
-            cloud.ClientCloudSaveDict = new ConcurrentDictionary<string, aid>();
+            cloud.ClientCloudSaveDict = new ConcurrentDictionary<string, aif>();
     }
 
-    private static aid GetServerAid(string cloudSaveId)
+    private static aif GetServerAid(string cloudSaveId)
     {
-        aid server;
-        return azf<aqa>.Instance.ServerCloudSaveDict.TryGetValue(cloudSaveId, out server)
+        aif server;
+        return azi<aqd>.Instance.ServerCloudSaveDict.TryGetValue(cloudSaveId, out server)
             ? server
             : null;
     }
@@ -913,7 +913,7 @@ internal static class LanCloudSaveService
 
     private static bool IsCloudEnabled()
     {
-        return SafeGet(() => azf<aqa>.Instance.Switch, false);
+        return SafeGet(() => azi<aqd>.Instance.Switch, false);
     }
 
     private static bool IsHost(GameM game)
@@ -955,19 +955,19 @@ internal static class LanCloudSaveService
         }
     }
 
-    private static string DescribeBusyState(aia state)
+    private static string DescribeBusyState(aic state)
     {
         switch (state)
         {
-            case aia.b:
+            case aic.b:
                 return "正在压缩存档，请稍候。";
-            case aia.c:
-            case aia.d:
+            case aic.c:
+            case aic.d:
                 return "正在从云端下载存档，请稍候。";
-            case aia.e:
-            case aia.f:
+            case aic.e:
+            case aic.f:
                 return "正在上传存档，请稍候。";
-            case aia.g:
+            case aic.g:
                 return "游戏运行中不能同步云存档。";
             default:
                 return "云存档任务正在进行，请稍候。";
@@ -1006,9 +1006,9 @@ internal static class LanCloudSaveService
         }
     }
 
-    private static List<ahz> CopyList(List<ahz> values)
+    private static List<aib> CopyList(List<aib> values)
     {
-        return values == null ? new List<ahz>() : new List<ahz>(values);
+        return values == null ? new List<aib>() : new List<aib>(values);
     }
 
     private static T SafeGet<T>(Func<T> getter, T fallback)
@@ -1051,15 +1051,15 @@ internal static class LanCloudSaveService
 
     private static int RefreshRemoteCloudSaveList(
         string userId,
-        ref ConcurrentDictionary<string, aid> cloudSaves)
+        ref ConcurrentDictionary<string, aif> cloudSaves)
     {
         var method = GetCloudSaveProtocolMethod("h");
-        var arguments = new object[] { userId, cloudSaves ?? new ConcurrentDictionary<string, aid>() };
+        var arguments = new object[] { userId, cloudSaves ?? new ConcurrentDictionary<string, aif>() };
         try
         {
             var result = (int)method.Invoke(null, arguments);
-            cloudSaves = arguments[1] as ConcurrentDictionary<string, aid> ??
-                         new ConcurrentDictionary<string, aid>();
+            cloudSaves = arguments[1] as ConcurrentDictionary<string, aif> ??
+                         new ConcurrentDictionary<string, aif>();
             return result;
         }
         catch (TargetInvocationException exception)

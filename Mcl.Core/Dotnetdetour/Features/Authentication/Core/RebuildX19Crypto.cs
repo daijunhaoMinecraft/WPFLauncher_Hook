@@ -16,7 +16,7 @@ namespace Mcl.Core.Dotnetdetour.Features.Authentication.Core;
 public class RebuildX19Crypto : IMethodHook
 {
     // 重构 X19 相关算法
-    public const string ClassName = "WPFLauncher.Util.ss";
+    public const string ClassName = "WPFLauncher.Util.su";
     
     [HookMethod(ClassName, "b")]
     public static byte[] HttpEncrypt(string path, string body, out string key)

@@ -123,7 +123,7 @@ internal sealed class FriendStatusRefreshHook : IMethodHook
 
         try
         {
-            acp.p(response =>
+            acr.p(response =>
             {
                 string message;
                 var success = false;
@@ -172,7 +172,7 @@ internal sealed class FriendStatusRefreshHook : IMethodHook
         if (response?.entities == null)
             throw new InvalidOperationException("The friend-status response did not contain entities.");
 
-        var clusterList = azf<arg>.Instance.ClusterList;
+        var clusterList = azi<arj>.Instance.ClusterList;
         if (clusterList == null)
             throw new InvalidOperationException("The launcher friend list is not available.");
 
@@ -255,7 +255,7 @@ internal sealed class FriendStatusRefreshHook : IMethodHook
 
         try
         {
-            var resources = azf<arh>.Instance;
+            var resources = azi<ark>.Instance;
             return resources.c<string>("CHAT_MAIN/ONLINE_PLAYING_GAME1") +
                    game.game_name +
                    resources.c<string>("CHAT_MAIN/ONLINE_PLAYING_GAME2");

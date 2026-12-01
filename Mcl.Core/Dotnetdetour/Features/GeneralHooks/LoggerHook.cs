@@ -7,7 +7,7 @@ namespace Mcl.Core.Dotnetdetour.Features.GeneralHooks;
 
 public class LoggerHook : IMethodHook
 {
-    [HookMethod("WPFLauncher.Util.te", "a")]
+    [HookMethod("WPFLauncher.Util.tg", "a")]
     public void Hook_a(object instance)
     {
         // The host still owns its old-log cleanup; apply our policy afterwards.

@@ -17,7 +17,7 @@ public class LoginWithoutMpay : IMethodHook
     [OriginalMethod]
     public void InitMpay(string title, string mpayPath, Action<int> initFinishAction, string uniSdkUrl) { }
 
-    [HookMethod("WPFLauncher.Unisdk.nx", "a", "InitMpay")]
+    [HookMethod("WPFLauncher.Unisdk.nz", "a", "InitMpay")]
     public void InitMpayHook(string title, string mpayPath, Action<int> initFinishAction, string uniSdkUrl)
     {
         if (WpfConfig.TestMode)
@@ -30,7 +30,7 @@ public class LoginWithoutMpay : IMethodHook
             {
                 AuthIntegrationService.InjectMpayCookie(sauthJson);
             }
-            azf<apm>.Instance.CanChannelLogin = true;
+            azi<app>.Instance.CanChannelLogin = true;
             return;
         }
         if (WpfConfig.UseAccountManagerLogin)
@@ -44,7 +44,7 @@ public class LoginWithoutMpay : IMethodHook
             {
                 AuthIntegrationService.InjectMpayCookie(sauthJson);
             }
-            azf<apm>.Instance.CanChannelLogin = true;
+            azi<app>.Instance.CanChannelLogin = true;
         }
         else
         {
@@ -55,7 +55,7 @@ public class LoginWithoutMpay : IMethodHook
     [OriginalMethod]
     public void ProcessLogout() { }
 
-    [HookMethod("WPFLauncher.Manager.arf", "j", "ProcessLogout")]
+    [HookMethod("WPFLauncher.Manager.ari", "j", "ProcessLogout")]
     public void ProcessLogoutHook()
     {
         if (WpfConfig.UseAccountManagerLogin)
@@ -65,14 +65,14 @@ public class LoginWithoutMpay : IMethodHook
             {
                 AuthIntegrationService.InjectMpayCookie(sauthJson);
             }
-            azf<apm>.Instance.CanChannelLogin = true;
+            azi<app>.Instance.CanChannelLogin = true;
             return;
         }
         PluginLog.Debug("Auth", "执行注销...");
         ProcessLogout();
     }
 
-    [HookMethod("WPFLauncher.Manager.PCChannel.asx", "a")]
+    [HookMethod("WPFLauncher.Manager.PCChannel.ata", "a")]
     public bool IsNeteaseChannel() => true;
 
     [OriginalMethod]
@@ -82,7 +82,7 @@ public class LoginWithoutMpay : IMethodHook
     }
     
     // 解决启动Java版游戏崩溃问题
-    [HookMethod("WPFLauncher.Manager.arf", "b", "InitChannel")]
+    [HookMethod("WPFLauncher.Manager.ari", "b", "InitChannel")]
     public string InitChannelHook()
     {
         if (File.Exists("4399pc.data"))
@@ -100,10 +100,10 @@ public class LoginWithoutMpay : IMethodHook
         return "netease";
     }
 
-    [HookMethod("WPFLauncher.Manager.arf", "i")]
+    [HookMethod("WPFLauncher.Manager.ari", "i")]
     public bool CanLogin() => true;
 
-    [HookMethod("WPFLauncher.Update.xw", "b", null)]
+    [HookMethod("WPFLauncher.Update.xy", "b", null)]
     public bool ComparePath(string path1, string path2)
     {
         return true;

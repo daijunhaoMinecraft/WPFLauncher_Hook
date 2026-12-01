@@ -45,9 +45,9 @@ namespace Mcl.Core.Dotnetdetour.Features.GeneralHooks
             {
                 _selectedPath = WpfConfig.BedrockDirectory;
             }
-            else if (Directory.Exists(tb.s))
+            else if (Directory.Exists(td.s))
             {
-                _selectedPath = tb.s;
+                _selectedPath = td.s;
             }
 
             if (!string.IsNullOrEmpty(_selectedPath))

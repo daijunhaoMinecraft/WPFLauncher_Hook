@@ -98,7 +98,7 @@ public class WebRtcEx : IMethodHook
 
                         if (WebRtcVar.Mode == ForwardMode.Client)
                         {
-                            var res = uz.q("是否使用组网功能(需管理员权限)", "", "是", "否");
+                            var res = vb.q("是否使用组网功能(需管理员权限)", "", "是", "否");
                             if (res == MessageBoxResult.OK)
                             {
                                 originalStart = false;
@@ -144,7 +144,7 @@ public class WebRtcEx : IMethodHook
                         }
                         else if (WebRtcVar.Mode == ForwardMode.Server)
                         {
-                            var res = uz.q("是否使用组网功能(需管理员权限)", "", "是", "否");
+                            var res = vb.q("是否使用组网功能(需管理员权限)", "", "是", "否");
                             if (res == MessageBoxResult.OK)
                             {
                                 originalStart = false;
@@ -159,7 +159,7 @@ public class WebRtcEx : IMethodHook
 
                                 if (WebRtcVar.LanGameManager == null)
                                     PluginLog.Warn("Network", "房间管理实例 为 Null");
-                                else if (WebRtcVar.LanGameManager.aya == null) 
+                                else if (WebRtcVar.LanGameManager.ayi == null) 
                                     PluginLog.Warn("Network", "发包函数为Null");
 
                                 CallAtpDMethodUsingReflection(WebRtcVar.LanGameManager, RoomVisibleStatus.OPEN);
@@ -180,7 +180,7 @@ public class WebRtcEx : IMethodHook
                     {
                         if (WebRtcVar.Mode == ForwardMode.Client)
                         {
-                            var res = uz.q("是否将数据转发到一个端口上(WebRtc->端口->玩家)", "", "是", "否");
+                            var res = vb.q("是否将数据转发到一个端口上(WebRtc->端口->玩家)", "", "是", "否");
                             if (res == MessageBoxResult.OK)
                             {
                                 originalStart = false;
@@ -217,7 +217,7 @@ public class WebRtcEx : IMethodHook
                         }
                         else if (WebRtcVar.Mode == ForwardMode.Server)
                         {
-                            var res = uz.q("是否启用端口转发功能(端口->WebRtc->玩家)", "", "是", "否");
+                            var res = vb.q("是否启用端口转发功能(端口->WebRtc->玩家)", "", "是", "否");
                             if (res == MessageBoxResult.OK)
                             {
                                 originalStart = false;
@@ -232,7 +232,7 @@ public class WebRtcEx : IMethodHook
 
                                 if (WebRtcVar.LanGameManager == null)
                                     PluginLog.Warn("Network", "房间管理实例 为 Null");
-                                else if (WebRtcVar.LanGameManager.aya == null) 
+                                else if (WebRtcVar.LanGameManager.ayi == null) 
                                     PluginLog.Warn("Network", "发包函数为Null");
                                 
                                 CallAtpDMethodUsingReflection(WebRtcVar.LanGameManager, RoomVisibleStatus.OPEN);
@@ -301,10 +301,10 @@ public class WebRtcEx : IMethodHook
 
             if (wpfLauncherAssembly == null) return false;
 
-            var atpType = wpfLauncherAssembly.GetType("WPFLauncher.Manager.LanGame.atp");
+            var atpType = wpfLauncherAssembly.GetType("WPFLauncher.Manager.LanGame.ats");
             if (atpType == null) return false;
 
-            var azeGenericType = typeof(azf<>);
+            var azeGenericType = typeof(azi<>);
             var constructedAzeType = azeGenericType.MakeGenericType(atpType);
 
             var instanceProperty = constructedAzeType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static);
@@ -348,17 +348,17 @@ public class WebRtcEx : IMethodHook
     }
 
     [OriginalMethod]
-    public void SetGameMOriginal(ait gameM) { }
+    public void SetGameMOriginal(aiw gameM) { }
 
     [HookMethod(TargetConst.LanGameManager, "e", "SetGameMOriginal")]
-    public void SetGameM(ait gameM)
+    public void SetGameM(aiw gameM)
     {
         WebRtcVar.LanGameManager = gameM;
         PluginLog.Debug("Network", "获取gameM实例成功!");
         SetGameMOriginal(gameM);
     }
 
-    [HookMethod("WPFLauncher.Manager.Game.Crash.ava", "b")]
+    [HookMethod("WPFLauncher.Manager.Game.Crash.avd", "b")]
     public static string b(int ogm)
     {
         var stackTrace = new StackTrace(true);
@@ -373,10 +373,10 @@ public class WebRtcEx : IMethodHook
     }
 
     [OriginalMethod]
-    private void ClearProcessOriginal(avo min) { }
+    private void ClearProcessOriginal(avr min) { }
 
-    [HookMethod("WPFLauncher.Manager.aqr", "b", "ClearProcessOriginal")]
-    public void ClearProcess(avo min)
+    [HookMethod("WPFLauncher.Manager.aqu", "b", "ClearProcessOriginal")]
+    public void ClearProcess(avr min)
     {
         try { ClearProcessOriginal(min); }
         catch (Exception ex) { PluginLog.Error("Network", $"发生异常: {ex.Message}"); }
@@ -396,10 +396,10 @@ public class WebRtcEx : IMethodHook
     }
 
     [OriginalMethod]
-    private void SendCreateRoomOriginal(ait config) { }
+    private void SendCreateRoomOriginal(aiw config) { }
 
     [HookMethod(TargetConst.LanGameManager, "aa", "SendCreateRoomOriginal")]
-    private void SendCreateRoom(ait config)
+    private void SendCreateRoom(aiw config)
     {
         if (config != null)
             WebRtcVar.LanGameManager = config;

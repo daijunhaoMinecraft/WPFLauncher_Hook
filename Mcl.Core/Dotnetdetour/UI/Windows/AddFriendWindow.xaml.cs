@@ -16,8 +16,8 @@ public partial class AddFriendWindow : BaseWindow
     {
         InitializeComponent();
         FluentTheme.Apply(this);
-        eb = azc.d;
-        var viewModel = new ne(this);
+        ed = azf.d;
+        var viewModel = new ng(this);
         DataContext = viewModel;
         FriendPanel.Attach(viewModel);
         Closed += OnClosed;

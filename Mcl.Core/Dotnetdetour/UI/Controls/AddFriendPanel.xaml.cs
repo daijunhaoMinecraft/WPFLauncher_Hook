@@ -26,7 +26,7 @@ public partial class AddFriendPanel : UserControl
 
     private readonly ObservableCollection<FriendSearchResult> _uidResults = new();
     private readonly ObservableCollection<FriendSearchResult> _nameResults = new();
-    private ne _viewModel;
+    private ng _viewModel;
     private DispatcherTimer _searchTimeout;
     private int _searchVersion;
 
@@ -40,7 +40,7 @@ public partial class AddFriendPanel : UserControl
         Unloaded += OnUnloaded;
     }
 
-    internal void Attach(ne viewModel)
+    internal void Attach(ng viewModel)
     {
         _viewModel = viewModel;
         DataContext = viewModel;
@@ -131,7 +131,7 @@ public partial class AddFriendPanel : UserControl
 
         try
         {
-            acp.ae(userId, response =>
+            acr.ae(userId, response =>
             {
                 try
                 {
@@ -152,7 +152,7 @@ public partial class AddFriendPanel : UserControl
 
         try
         {
-            acp.x(userId.ToString(CultureInfo.InvariantCulture), response =>
+            acr.x(userId.ToString(CultureInfo.InvariantCulture), response =>
             {
                 try
                 {
@@ -194,7 +194,7 @@ public partial class AddFriendPanel : UserControl
 
     private void SearchByName(int version, string query)
     {
-        acp.x(query, response =>
+        acr.x(query, response =>
         {
             if (response == null)
             {
@@ -398,7 +398,7 @@ public partial class AddFriendPanel : UserControl
     }
 
     private static List<FriendSearchResult> MapUidProfile(uint userId,
-        acm.UserProfileEntity profile)
+        aco.UserProfileEntity profile)
     {
         if (profile == null) return new List<FriendSearchResult>();
 

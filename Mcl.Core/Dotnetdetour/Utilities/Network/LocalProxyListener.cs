@@ -65,7 +65,7 @@ public static class LocalProxyListener
             try
             {
                 var sMethod = WebRtcVar.CmInstance.GetType().Assembly
-                    .GetType("WPFLauncher.Manager.LanGame.ate")
+                    .GetType("WPFLauncher.Manager.LanGame.ath")
                     .GetMethod("s", BindingFlags.Public | BindingFlags.Static);
 
                 sMethod.Invoke(null,

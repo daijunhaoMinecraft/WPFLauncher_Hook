@@ -48,7 +48,7 @@ internal class RoomManager : IMethodHook
 
     // 去除联机大厅保存存档时的长度限制
     [CompilerGenerated]
-    [HookMethod("WPFLauncher.Util.ur", "a")]
+    [HookMethod("WPFLauncher.Util.ut", "a")]
     public static float GetStringLength(string text)
     {
         return 4f;
@@ -64,7 +64,7 @@ internal class RoomManager : IMethodHook
     }
 
     [CompilerGenerated]
-    [HookMethod("WPFLauncher.ViewModel.LobbyGame.jo", "d", "CreateRoom_Original")]
+    [HookMethod("WPFLauncher.ViewModel.LobbyGame.jq", "d", "CreateRoom_Original")]
     private void CreateRoom(EntityResponse<LobbyGameRoomEntity> result)
     {
         WpfConfig.RoomInfo = result;
@@ -140,7 +140,7 @@ internal class RoomManager : IMethodHook
                     {
                         WpfConfig.RoomInfo.entity,
                         isOwner = true,
-                        currentUserId = azf<arg>.Instance.User.Id,
+                        currentUserId = azi<arj>.Instance.User.Id,
                         ownerId = WpfConfig.RoomInfo.entity.owner_id
                     }
                 }));
@@ -166,7 +166,7 @@ internal class RoomManager : IMethodHook
     {
     }
 
-    [HookMethod("WPFLauncher.Network.Protocol.LobbyGame.age", "a", "CreateRoomOriginalRequest_Original")]
+    [HookMethod("WPFLauncher.Network.Protocol.LobbyGame.agg", "a", "CreateRoomOriginalRequest_Original")]
     public static void CreateRoomOriginalRequest(string RoomName, string ResID, uint Visivility, uint MaxCount, string SaveID, string Password, Action<EntityResponse<LobbyGameRoomEntity>> RequestAction)
     {
         PluginLog.Debug("Network", $"[RoomManage] 正在创建房间, ResID:{ResID}, 密码:{DescribePasswordState(Password)}");
@@ -185,7 +185,7 @@ internal class RoomManager : IMethodHook
     }
 
     [CompilerGenerated]
-    [HookMethod("WPFLauncher.Network.Protocol.LobbyGame.age", "c", "JoinRoom_Original")]
+    [HookMethod("WPFLauncher.Network.Protocol.LobbyGame.agg", "c", "JoinRoom_Original")]
     public static EntityResponse<LobbyGameRoomEntity> JoinRoom(string roomId)
     {
         if (roomId.Length < 8)
@@ -240,8 +240,8 @@ internal class RoomManager : IMethodHook
 
             WpfConfig.RoomInfo = Get_Room_Info;
             if (WpfConfig.RoomInfo.entity.fids == null) WpfConfig.RoomInfo.entity.fids = new List<string>();
-            if (!WpfConfig.RoomInfo.entity.fids.Contains(azf<arg>.Instance.User.Id))
-                WpfConfig.RoomInfo.entity.fids.Add(azf<arg>.Instance.User.Id);
+            if (!WpfConfig.RoomInfo.entity.fids.Contains(azi<arj>.Instance.User.Id))
+                WpfConfig.RoomInfo.entity.fids.Add(azi<arj>.Instance.User.Id);
             WpfConfig.JoinOrCreateTime = X19Tools.TimestampHelper.GetCurrentTimestampMilliseconds();
             
             if (WpfConfig.EnableWebServer)
@@ -309,13 +309,13 @@ internal class RoomManager : IMethodHook
     private static int rejoinRunning;
 
     [OriginalMethod]
-    private new void SendErrToWpf(abx packet)
+    private new void SendErrToWpf(abz packet)
     {
     }
 
     [CompilerGenerated]
-    [HookMethod("WPFLauncher.Network.ChatService.ahl", "c", "SendErrToWpf")]
-    private new void ReJoinRoom(abx packet)
+    [HookMethod("WPFLauncher.Network.ChatService.ahn", "c", "SendErrToWpf")]
+    private new void ReJoinRoom(abz packet)
     {
         // 宿主在 UI 线程调用被踢处理器, 这里只负责发起后台重连, 绝不能阻塞 Dispatcher
         // (否则会触发宿主看门狗 "CheckMCLBlock!" 并卡住启动器界面)。
@@ -329,7 +329,7 @@ internal class RoomManager : IMethodHook
         Task.Run(() => ReJoinRoomInBackground(packet));
     }
 
-    private void ReJoinRoomInBackground(abx packet)
+    private void ReJoinRoomInBackground(abz packet)
     {
         try
         {
@@ -419,14 +419,14 @@ internal class RoomManager : IMethodHook
     #region GetRoomIP
 
     [OriginalMethod]
-    public bool GetRoomIpOriginal(akv config, BaseWindow window)
+    public bool GetRoomIpOriginal(aky config, BaseWindow window)
     {
         return true;
     }
 
     [CompilerGenerated]
-    [HookMethod("WPFLauncher.Manager.Game.aum", "d", "GetRoomIpOriginal")]
-    public bool GetRoomIp(akv config, BaseWindow window)
+    [HookMethod("WPFLauncher.Manager.Game.aup", "d", "GetRoomIpOriginal")]
+    public bool GetRoomIp(aky config, BaseWindow window)
     {
         WpfConfig.HasSelectedServerAddress = false;
         var Get_FlagBool = GetRoomIpOriginal(config, window);
@@ -480,7 +480,7 @@ Port: {config.CppGameCfg.room_info.port}
     }
 
     [CompilerGenerated]
-    [HookMethod("WPFLauncher.ViewModel.LobbyGame.jp", "v", "GetMemberInfoOriginal")]
+    [HookMethod("WPFLauncher.ViewModel.LobbyGame.jr", "v", "GetMemberInfoOriginal")]
     private void v(EntityListResponse<LobbyRoomMemberInfoEntity> result)
     {
         if (WpfConfig.RoomInfo?.entity == null) return;
@@ -498,12 +498,12 @@ Port: {config.CppGameCfg.room_info.port}
         var HaveOwner = false;
         foreach (var AllMemberInfo in result.entities)
         {
-            if (AllMemberInfo.member_id == azf<arg>.Instance.User.UserID) UserInList = true;
+            if (AllMemberInfo.member_id == azi<arj>.Instance.User.UserID) UserInList = true;
             if (AllMemberInfo.ident == 1) HaveOwner = true;
         }
 
         if (!UserInList)
-            result.entities.Add(new LobbyRoomMemberInfoEntity { member_id = azf<arg>.Instance.User.UserID, ident = HaveOwner ? 0 : 1 });
+            result.entities.Add(new LobbyRoomMemberInfoEntity { member_id = azi<arj>.Instance.User.UserID, ident = HaveOwner ? 0 : 1 });
             
         var Get_Player_Info = X19Http.GetPlayersInfo(newPlayerList);
 
@@ -597,7 +597,7 @@ Port: {config.CppGameCfg.room_info.port}
     }
 
     [CompilerGenerated]
-    [HookMethod("WPFLauncher.Network.Protocol.LobbyGame.age", "f", "SendJoinRoomRequest")]
+    [HookMethod("WPFLauncher.Network.Protocol.LobbyGame.agg", "f", "SendJoinRoomRequest")]
     public static EntityResponse<EntityBase> f(string roomId, string password, bool statusVisibility)
     {
         var result = SendJoinRoomRequest(roomId, password, statusVisibility);
@@ -633,12 +633,12 @@ Port: {config.CppGameCfg.room_info.port}
             if (result.code == 12003) WpfConfig.JoinRetryCount++;
             if (WpfConfig.JoinRetryCount >= 2)
             {
-                var loadConfigResult = uz.q("警告: 已连续尝试加入房间2次均为无法重复进入房间, 是否退出此前进入过的房间?", "", "是", "否");
+                var loadConfigResult = vb.q("警告: 已连续尝试加入房间2次均为无法重复进入房间, 是否退出此前进入过的房间?", "", "是", "否");
                 if (loadConfigResult == MessageBoxResult.OK)
                 {
                     var bGetExitRoomResult = ExitRoom.AutoExitRoom();
                     var sMessage = bGetExitRoomResult ? "成功退出房间(请重新点击加入房间)" : "退出房间失败,详细请见控制台";
-                    uz.n(sMessage);
+                    vb.n(sMessage);
                 }
                 WpfConfig.JoinRetryCount = 0; // 无论点是还是否都重置
             }
@@ -657,7 +657,7 @@ Port: {config.CppGameCfg.room_info.port}
     }
 
     [CompilerGenerated]
-    [HookMethod("WPFLauncher.Network.Protocol.LobbyGame.age", "Left", "LeftOriginal")]
+    [HookMethod("WPFLauncher.Network.Protocol.LobbyGame.agg", "Left", "LeftOriginal")]
     public static void Left(string roomId)
     {
         // 离开房间时关闭 MCL 房间管理窗口

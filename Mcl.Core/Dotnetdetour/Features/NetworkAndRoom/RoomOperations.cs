@@ -77,7 +77,7 @@ internal static class RoomOperations
     {
         try
         {
-            var userId = azf<arg>.Instance?.User?.Id;
+            var userId = azi<arj>.Instance?.User?.Id;
             if (!string.IsNullOrEmpty(userId)) return userId;
         }
         catch (Exception)
@@ -212,9 +212,9 @@ internal static class RoomOperations
     }
 
     /// <summary>宿主当前选中的房间对象 (akv), 状态变化会通过 PropertyChanged 通知。</summary>
-    public static akv GetSelectedGame()
+    public static aky GetSelectedGame()
     {
-        return GetProperty(GetHostRoomViewModel(), "SelectedGame") as akv;
+        return GetProperty(GetHostRoomViewModel(), "SelectedGame") as aky;
     }
 
     private static object GetHostRoomViewModel()

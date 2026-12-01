@@ -86,8 +86,8 @@ namespace Mcl.Core.Dotnetdetour.UI.Controls
             isClosing = true;
 
             // 原关闭时的清理逻辑
-            WebRtcVar.LanGameManager.aya.@as(516, WebRtcVar.LanGameManager.HostID);
-            WebRtcVar.LanGameManager.aya.d(atl.f);
+            WebRtcVar.LanGameManager.ayi.@as(516, WebRtcVar.LanGameManager.HostID);
+            WebRtcVar.LanGameManager.ayi.d(ato.f);
             PluginLog.Debug("UI", "停止转发");
         }
 

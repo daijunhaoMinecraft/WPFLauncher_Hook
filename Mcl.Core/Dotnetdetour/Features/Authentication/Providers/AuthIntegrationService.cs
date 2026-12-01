@@ -108,7 +108,7 @@ public static class AuthIntegrationService
                 if (!allowOriginal)
                 {
                     // 这里的 uz.n 应该是你原有的提示框封装，保持不变
-                    uz.n("当前模式不可使用原号登录，请重新选择");
+                    vb.n("当前模式不可使用原号登录，请重新选择");
                     continue;
                 }
                 return null;
@@ -122,7 +122,7 @@ public static class AuthIntegrationService
                 {
                     PluginLog.Error("Auth", string.IsNullOrEmpty(error) ? "账号凭证提取失败，请重试" : error);
                     // 有明确原因（如 mgbsdk 风控）时弹给用户，否则用户只会看到回到选号窗口
-                    if (!string.IsNullOrEmpty(error)) uz.n(error);
+                    if (!string.IsNullOrEmpty(error)) vb.n(error);
                     continue;
                 }
                 return sauthJson;
@@ -180,14 +180,14 @@ public static class AuthIntegrationService
     {
         try
         {
-            azf<apm>.Instance.CanChannelLogin = true;
-            object arfInstance = azf<arf>.Instance;
-            var arfType = typeof(arf);
+            azi<app>.Instance.CanChannelLogin = true;
+            object arfInstance = azi<ari>.Instance;
+            var arfType = typeof(ari);
 
             arfType.GetField("i", BindingFlags.Public | BindingFlags.Instance)?.SetValue(arfInstance, true);
             
-            azf<axi>.Instance.App.UDID = GenerateRandomString();
-            azf<axi>.Instance.App.DeviceId = GenerateRandomString();
+            azi<axl>.Instance.App.UDID = GenerateRandomString();
+            azi<axl>.Instance.App.DeviceId = GenerateRandomString();
 
             var fieldD = arfType.GetField("d", BindingFlags.Public | BindingFlags.Instance);
             if (fieldD != null)
@@ -198,7 +198,7 @@ public static class AuthIntegrationService
 
             WpfConfig.CookieLoginWithoutMpay = true;
             WpfConfig.IsLoggedIn = true;
-            azf<apm>.Instance.h();
+            azi<app>.Instance.h();
         }
         catch (Exception ex)
         {

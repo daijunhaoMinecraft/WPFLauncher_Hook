@@ -17,7 +17,7 @@ public class ExitRoom // 退出此前进入过的房间 By Daijunhao
     public static bool AutoExitRoom()
     {
         // 获取所有房间
-        var instance = azf<aum>.Instance;
+        var instance = azi<aup>.Instance;
         var versionField = instance.GetType().GetField("a", BindingFlags.Public | BindingFlags.Instance);
         var version = versionField?.GetValue(instance) as string;
         var sGetAllRooms = X19Http.Post("/online-lobby-room/query/list-room-by-res-id",
@@ -25,7 +25,7 @@ public class ExitRoom // 退出此前进入过的房间 By Daijunhao
         var jGetAllRooms = JObject.Parse(sGetAllRooms);
         PluginLog.Debug("Network", $"[AutoExit] 成功获取到房间数:{jGetAllRooms["total"]}");
         foreach (var jGetRooms in jGetAllRooms["entities"])
-            if (jGetRooms["member_uids"].ToObject<List<string>>().Contains(azf<arg>.Instance.User.Id))
+            if (jGetRooms["member_uids"].ToObject<List<string>>().Contains(azi<arj>.Instance.User.Id))
             {
                 PluginLog.Debug("Network", 
                     $"[AutoExit] 成功获取到玩家加入的房间,房间号: {jGetRooms["room_name"]}, entity_id: {jGetRooms["entity_id"]}");

@@ -14,7 +14,7 @@ namespace Mcl.Core.Dotnetdetour.Features.GameTweaks;
 // 解决Java版最大内存只能设置到8191问题
 public class SolveJavaMemoryLimit : IMethodHook
 {
-    [HookMethod("WPFLauncher.ViewModel.SysSetting.ho", "b")]
+    [HookMethod("WPFLauncher.ViewModel.SysSetting.hq", "b")]
     public static void ModifyMemorySettings(object targetInstance)
     {
         if (targetInstance == null)
@@ -34,19 +34,19 @@ public class SolveJavaMemoryLimit : IMethodHook
 
         try
         {
-            // 3. 获取 hs 字段
-            var fieldHs = type.GetField("hs", flags);
+            // 3. 获取 hu 字段
+            var fieldHs = type.GetField("hu", flags);
             if (fieldHs == null)
             {
-                PluginLog.Error("Game", "未找到字段 'hs'，可能混淆后的名称已改变。");
+                PluginLog.Error("Game", "未找到字段 'hu'，可能混淆后的名称已改变。");
                 return;
             }
 
-            // 4. 获取 ht 字段
-            var fieldHt = type.GetField("ht", flags);
+            // 4. 获取 hv 字段
+            var fieldHt = type.GetField("hv", flags);
             if (fieldHt == null)
             {
-                PluginLog.Error("Game", "未找到字段 'ht'，可能混淆后的名称已改变。");
+                PluginLog.Error("Game", "未找到字段 'hv'，可能混淆后的名称已改变。");
                 return;
             }
 
@@ -66,7 +66,7 @@ public class SolveJavaMemoryLimit : IMethodHook
         }
     }
 
-    [HookMethod("WPFLauncher.ViewModel.SysSetting.ho", "r")]
+    [HookMethod("WPFLauncher.ViewModel.SysSetting.hq", "r")]
     public static int GetPerfectMemory()
     {
         return MemoryUtils.GetPerfectMemory();
@@ -75,6 +75,6 @@ public class SolveJavaMemoryLimit : IMethodHook
     [HookMethod(TargetConst.JavaProcess, TargetConst.JavaMaxMemorySet)]
     private int JavaMaxMemory()
     {
-        return azf<axi>.Instance.User.GameMemorySize;
+        return azi<axl>.Instance.User.GameMemorySize;
     }
 }

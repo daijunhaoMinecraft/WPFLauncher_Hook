@@ -17,16 +17,16 @@ public class AddCustomNetGameServer : IMethodHook
     {
     }
     
-    [HookMethod("WPFLauncher.ViewModel.Launcher.kh", "b", "RefreshRecentNetGameList")]
+    [HookMethod("WPFLauncher.ViewModel.Launcher.kj", "b", "RefreshRecentNetGameList")]
     private void RefreshRecentNetGameListHook(string unkString, Action afterAction = null, Action unk = null)
     {
         int insertIndex = 0;
         foreach (Tuple<string, NetGameResponse> recentList in WpfConfig.CustomRecentServers)
         {
             string item = recentList.Item1;
-            if (!azf<axi>.Instance.NetGameConfig.OrderList.Contains(item))
+            if (!azi<axl>.Instance.NetGameConfig.OrderList.Contains(item))
             {
-                azf<axi>.Instance.NetGameConfig.OrderList.Insert(0, item);
+                azi<axl>.Instance.NetGameConfig.OrderList.Insert(0, item);
             }
         }
         PluginLog.Debug("Game", "调用最近网络游戏刷新成功!");

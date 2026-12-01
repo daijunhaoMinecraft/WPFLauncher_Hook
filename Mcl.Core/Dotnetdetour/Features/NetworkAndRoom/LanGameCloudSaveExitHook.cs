@@ -22,7 +22,7 @@ internal sealed class LanGameCloudSaveExitHook : IMethodHook
     {
     }
 
-    [HookMethod("WPFLauncher.Model.ait", "cv", "JavaLanExitOriginal")]
+    [HookMethod("WPFLauncher.Model.aiw", "cv", "JavaLanExitOriginal")]
     private static void JavaLanExit(GameM game, Process process)
     {
         JavaLanExitOriginal(game, process);
@@ -34,7 +34,7 @@ internal sealed class LanGameCloudSaveExitHook : IMethodHook
     {
     }
 
-    [HookMethod("WPFLauncher.Model.Game.CppGame.CppLanGame.alz", "cv", "CppLanExitOriginal")]
+    [HookMethod("WPFLauncher.Model.Game.CppGame.CppLanGame.amc", "cv", "CppLanExitOriginal")]
     private static void CppLanExit(GameM game, Process process)
     {
         CppLanExitOriginal(game, process);
