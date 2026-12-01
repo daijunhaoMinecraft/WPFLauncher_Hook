@@ -31,13 +31,13 @@ public class GameProcessStartupHook : IMethodHook
 
     #region Hook: WPFLauncher.Util.wb.a (外层调用)
     [OriginalMethod]
-    public static aqq StartProcessOriginal(string executablePath, string arguments, EventHandler exitHandler, aqo startType, string workDir = null, bool redirectOutput = false, Action<string> outputCallback = null)
+    public static aqt StartProcessOriginal(string executablePath, string arguments, EventHandler exitHandler, aqr startType, string workDir = null, bool redirectOutput = false, Action<string> outputCallback = null)
     {
-        return new aqq();
+        return new aqt();
     }
 
-    [HookMethod("WPFLauncher.Util.wb", "a", "StartProcessOriginal")]
-    public static aqq StartProcess(string executablePath, string arguments, EventHandler exitHandler, aqo startType, string workDir = null, bool redirectOutput = false, Action<string> outputCallback = null)
+    [HookMethod("WPFLauncher.Util.wd", "a", "StartProcessOriginal")]
+    public static aqt StartProcess(string executablePath, string arguments, EventHandler exitHandler, aqr startType, string workDir = null, bool redirectOutput = false, Action<string> outputCallback = null)
     {
         _isInvokedByWbA.Value = true;
         try
@@ -67,13 +67,13 @@ public class GameProcessStartupHook : IMethodHook
 
     #region Hook: WPFLauncher.Manager.aqr.t (内层核心进程启动)
     [OriginalMethod]
-    public aqq ProcessStartOriginal(string fileName, string args, aqo startType, string workDirectory = null)
+    public aqt ProcessStartOriginal(string fileName, string args, aqr startType, string workDirectory = null)
     {
-        return new aqq();
+        return new aqt();
     }
 
-    [HookMethod("WPFLauncher.Manager.aqr", "t", "ProcessStartOriginal")]
-    public aqq ProcessStart(string fileName, string args, aqo startType, string workDirectory = null)
+    [HookMethod("WPFLauncher.Manager.aqu", "t", "ProcessStartOriginal")]
+    public aqt ProcessStart(string fileName, string args, aqr startType, string workDirectory = null)
     {
         fileName = fileName?.Replace("\"", "") ?? string.Empty;
         bool isBedrock = BedrockCacheService.IsBedrockExecutable(fileName);
@@ -120,7 +120,7 @@ public class GameProcessStartupHook : IMethodHook
 
         bool captureGameOutput = useWpfLog || WpfConfig.ShowGameLogsInConsole || !isJava;
 
-        var processObj = new aqq
+        var processObj = new aqt
         {
             StartInfo =
             {
@@ -139,7 +139,7 @@ public class GameProcessStartupHook : IMethodHook
             processObj.StartInfo.WorkingDirectory = workDirectory;
         }
 
-        aqr.Instance.c(processObj);
+        aqu.Instance.c(processObj);
 
         processObj.OutputDataReceived += (sender, outputArgs) =>
         {

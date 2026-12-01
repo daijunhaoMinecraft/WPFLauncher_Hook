@@ -306,7 +306,7 @@ public partial class RoomManagementWindow : Window
         {
             try
             {
-                var userId = azf<arg>.Instance?.User?.Id;
+                var userId = azi<arj>.Instance?.User?.Id;
                 if (!string.IsNullOrEmpty(userId)) return userId;
             }
             catch (Exception)

@@ -18,11 +18,11 @@ namespace Mcl.Core.Dotnetdetour.Features.Authentication.Core;
 public class LoginFix : IMethodHook
 {
     [OriginalMethod]
-    public static void LoginOtp(string sauthJson, Action<EntityResponse<acl.Resposne>, Exception> callAction = null) { }
+    public static void LoginOtp(string sauthJson, Action<EntityResponse<acn.Resposne>, Exception> callAction = null) { }
 
     [CompilerGenerated]
-    [HookMethod("WPFLauncher.Network.Launcher.acp", "g", "LoginOtp")]
-    public static async Task LoginOtpHook(string sauthJson, Action<EntityResponse<acl.Resposne>, Exception> callAction)
+    [HookMethod("WPFLauncher.Network.Launcher.acr", "g", "LoginOtp")]
+    public static async Task LoginOtpHook(string sauthJson, Action<EntityResponse<acn.Resposne>, Exception> callAction)
     {
         string sauthJsonToUse = sauthJson;
 
@@ -38,7 +38,7 @@ public class LoginFix : IMethodHook
         ExecuteFinalLogin(sauthJsonToUse, callAction);
     }
 
-    private static void ExecuteFinalLogin(string sauthJson, Action<EntityResponse<acl.Resposne>, Exception> callAction)
+    private static void ExecuteFinalLogin(string sauthJson, Action<EntityResponse<acn.Resposne>, Exception> callAction)
     {
         if (WpfConfig.EnableWebServer)
         {

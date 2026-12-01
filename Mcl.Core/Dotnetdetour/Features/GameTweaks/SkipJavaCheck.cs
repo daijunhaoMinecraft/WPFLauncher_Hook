@@ -12,13 +12,13 @@ namespace Mcl.Core.Dotnetdetour.Features.GameTweaks;
 public class SkipJavaCheck : IMethodHook
 {
     [OriginalMethod]
-    public static void CheckComponent(avq instance, GameM gameM, BaseWindow baseWindow)
+    public static void CheckComponent(avt instance, GameM gameM, BaseWindow baseWindow)
     {
         
     }
     
-    [HookMethod("WPFLauncher.Manager.Game.Pipeline.avi", "hp", "CheckComponent")]
-    public static void CheckComponentHook(avq instance, GameM gameM, BaseWindow baseWindow)
+    [HookMethod("WPFLauncher.Manager.Game.Pipeline.avl", "hp", "CheckComponent")]
+    public static void CheckComponentHook(avt instance, GameM gameM, BaseWindow baseWindow)
     {
         if (WpfConfig.SkipStartJavaFileFullCheck)
         {
@@ -30,13 +30,13 @@ public class SkipJavaCheck : IMethodHook
     }
     
     [OriginalMethod]
-    public static void FixJava(avq instance, GameM gameM, BaseWindow baseWindow)
+    public static void FixJava(avt instance, GameM gameM, BaseWindow baseWindow)
     {
         
     }
     
-    [HookMethod("WPFLauncher.Manager.Game.Pipeline.avr", "hp", "FixJava")]
-    public static void FixJavaHook(avq instance, GameM gameM, BaseWindow baseWindow)
+    [HookMethod("WPFLauncher.Manager.Game.Pipeline.avu", "hp", "FixJava")]
+    public static void FixJavaHook(avt instance, GameM gameM, BaseWindow baseWindow)
     {
         if (WpfConfig.SkipStartJavaFileFullCheck)
         {
@@ -48,13 +48,13 @@ public class SkipJavaCheck : IMethodHook
     }
     
     [OriginalMethod]
-    public static void AntiIndulgence(avq instance, GameM gameM, BaseWindow baseWindow)
+    public static void AntiIndulgence(avt instance, GameM gameM, BaseWindow baseWindow)
     {
         
     }
     
-    [HookMethod("WPFLauncher.Manager.Game.Pipeline.Task.awm", "hp", "AntiIndulgence")]
-    public static void AntiIndulgenceHook(avq instance, GameM gameM, BaseWindow baseWindow)
+    [HookMethod("WPFLauncher.Manager.Game.Pipeline.Task.awp", "hp", "AntiIndulgence")]
+    public static void AntiIndulgenceHook(avt instance, GameM gameM, BaseWindow baseWindow)
     {
         WpfConfig.DefaultLogger.Debug("成功跳过 游戏防沉迷 的检查");
         instance.hs(LTaskOpcode.NEXT);
@@ -62,13 +62,13 @@ public class SkipJavaCheck : IMethodHook
     }
     
     [OriginalMethod]
-    public static void CheckLibraries(avq instance, GameM gameM, BaseWindow baseWindow)
+    public static void CheckLibraries(avt instance, GameM gameM, BaseWindow baseWindow)
     {
         
     }
     
-    [HookMethod("WPFLauncher.Manager.Game.Pipeline.Task.awg", "hp", "CheckLibraries")]
-    public static void CheckLibrariesHook(avq instance, GameM gameM, BaseWindow baseWindow)
+    [HookMethod("WPFLauncher.Manager.Game.Pipeline.Task.awj", "hp", "CheckLibraries")]
+    public static void CheckLibrariesHook(avt instance, GameM gameM, BaseWindow baseWindow)
     {
         if (WpfConfig.SkipStartJavaFileFullCheck)
         {
@@ -80,13 +80,13 @@ public class SkipJavaCheck : IMethodHook
     }
     
     [OriginalMethod]
-    public static void CheckModAuthority(avq instance, GameM gameM, BaseWindow baseWindow)
+    public static void CheckModAuthority(avt instance, GameM gameM, BaseWindow baseWindow)
     {
         
     }
     
-    [HookMethod("WPFLauncher.Manager.Game.Pipeline.Task.awo", "hp", "CheckModAuthority")]
-    public static void CheckModAuthorityHook(avq instance, GameM gameM, BaseWindow baseWindow)
+    [HookMethod("WPFLauncher.Manager.Game.Pipeline.Task.awr", "hp", "CheckModAuthority")]
+    public static void CheckModAuthorityHook(avt instance, GameM gameM, BaseWindow baseWindow)
     {
         if (WpfConfig.SkipStartJavaFileFullCheck)
         {

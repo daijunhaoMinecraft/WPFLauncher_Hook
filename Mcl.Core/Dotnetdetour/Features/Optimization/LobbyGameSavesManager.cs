@@ -23,7 +23,7 @@ public class LobbyGameSavesManager : IMethodHook
         
     }
     
-    [HookMethod("WPFLauncher.ViewModel.Launcher.kg", "g", "LoadSavesEvent")]
+    [HookMethod("WPFLauncher.ViewModel.Launcher.ki", "g", "LoadSavesEvent")]
     private void LoadSavesEventHook(object sender)
     {
         if (WpfConfig.EnableAdvancedSaveManager)
@@ -42,13 +42,13 @@ public class LobbyGameSavesManager : IMethodHook
                     
                     if (selectedSave != null)
                     {
-                        OnlineMapM onlineMapM = WPFLauncher.Common.azf<aum>.Instance.LobbyMaps.SingleOrDefault<OnlineMapM>(
+                        OnlineMapM onlineMapM = WPFLauncher.Common.azi<aup>.Instance.LobbyMaps.SingleOrDefault<OnlineMapM>(
                             delegate(OnlineMapM mapM)
                             {
                                 return mapM.ID == selectedSave.ResId;
                             });
 
-                        aks selectedBackup = new aks();
+                        akv selectedBackup = new akv();
                         selectedBackup.BackupId = selectedSave.BackupId.ToString();
                         selectedBackup.SaveId = selectedSave.SaveId.ToString();
                         selectedBackup.BackupTimestamp = (ulong)selectedSave.OriginalData.Timestamp;
@@ -61,7 +61,7 @@ public class LobbyGameSavesManager : IMethodHook
                         try
                         {
                             // 1. 获取内部类 WPFLauncher.Manager.aqg 的 Type
-                            Type aqgType = typeof(LaunchGamePage).Assembly.GetType("WPFLauncher.Manager.aqg");
+                            Type aqgType = typeof(LaunchGamePage).Assembly.GetType("WPFLauncher.Manager.aqj");
 
                             // 2. 获取 Singleton<aqg>.Instance 属性的值
                             PropertyInfo instanceProp = aqgType.BaseType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy) 
@@ -79,8 +79,8 @@ public class LobbyGameSavesManager : IMethodHook
                             }
 
                             // 构建传递的参数元组
-                            var tupleArgs = new Tuple<OnlineMapM, aks, WPFLauncher.Common.ayx<OnlineMapM>>(
-                                onlineMapM, selectedBackup, WPFLauncher.Common.azf<aum>.Instance.LobbyMaps);
+                            var tupleArgs = new Tuple<OnlineMapM, akv, WPFLauncher.Common.aza<OnlineMapM>>(
+                                onlineMapM, selectedBackup, WPFLauncher.Common.azi<aup>.Instance.LobbyMaps);
                                 
                             // 🌟 修复此处：通过获取所有方法并筛选参数数量为 3 的方法，解决“不明确的匹配”问题
                             MethodInfo cMethod = fManager.GetType()
@@ -130,7 +130,7 @@ public class LobbyGameSavesManager : IMethodHook
         
     }
 
-    [HookMethod("WPFLauncher.ViewModel.LobbyGame.jp", "i", "SaveSavesEvent")]
+    [HookMethod("WPFLauncher.ViewModel.LobbyGame.jr", "i", "SaveSavesEvent")]
     private void SaveSavesEventHook(object sender)
     {
         if (WpfConfig.EnableAdvancedSaveManager)

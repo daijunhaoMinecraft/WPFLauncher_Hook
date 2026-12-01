@@ -23,7 +23,7 @@ public class OptizimeRandomNickName : IMethodHook
 
 
     // 优化随机名称
-    [HookMethod("WPFLauncher.Util.to", "d", "GetRandomNickName")]
+    [HookMethod("WPFLauncher.Util.tq", "d", "GetRandomNickName")]
     public static string GetRandomNickNameHook(string lastRandomName = null)
     {
         lock (_lock)

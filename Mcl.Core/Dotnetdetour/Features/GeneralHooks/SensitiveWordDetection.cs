@@ -12,7 +12,7 @@ namespace Mcl.Core.Dotnetdetour.Features.GeneralHooks;
 /// </summary>
 internal class SensitiveWordDetection : IMethodHook
 {
-    public const string ClassName = "WPFLauncher.cn";
+    public const string ClassName = "WPFLauncher.cp";
     #region 初始化敏感词功能拦截
 
     [OriginalMethod]

@@ -13,12 +13,12 @@ namespace Mcl.Core.Dotnetdetour.Features.GameTweaks;
 public class ForceJoinLowVersionRoom : IMethodHook
 {
     [OriginalMethod]
-    public static void CheckCppRoomExist(avq instance, GameM gameM, BaseWindow baseWindow)
+    public static void CheckCppRoomExist(avt instance, GameM gameM, BaseWindow baseWindow)
     {
     }
 
-    [HookMethod("WPFLauncher.Manager.Game.Pipeline.Task.awj", "hp", "CheckCppRoomExist")]
-    public static void CheckCppRoomExistHook(avq instance, GameM gameM, BaseWindow baseWindow)
+    [HookMethod("WPFLauncher.Manager.Game.Pipeline.Task.awm", "hp", "CheckCppRoomExist")]
+    public static void CheckCppRoomExistHook(avt instance, GameM gameM, BaseWindow baseWindow)
     {
         WpfConfig.DefaultLogger.Debug("成功跳过房间检查");
         instance.hs(LTaskOpcode.NEXT);
@@ -26,15 +26,15 @@ public class ForceJoinLowVersionRoom : IMethodHook
     }
 
     [OriginalMethod]
-    public static ama ConvertToInstance(GetRoomListPost.RoomEntity room)
+    public static amd ConvertToInstance(GetRoomListPost.RoomEntity room)
     {
         return null;
     }
 
-    [HookMethod("WPFLauncher.Model.Game.Factory.all", "c", "ConvertToInstance")]
-    public static ama ConvertToInstanceHook(GetRoomListPost.RoomEntity room)
+    [HookMethod("WPFLauncher.Model.Game.Factory.alo", "c", "ConvertToInstance")]
+    public static amd ConvertToInstanceHook(GetRoomListPost.RoomEntity room)
     {
-        ama convertResult = ConvertToInstance(room);
+        amd convertResult = ConvertToInstance(room);
         if (convertResult.MaintainStatus == MaintainStatus.GAME_STATUS_LOW_VERSION)
         {
             WpfConfig.DefaultLogger.Warn($"低版本房间: {room.name}, 已强制转换成正常显示");

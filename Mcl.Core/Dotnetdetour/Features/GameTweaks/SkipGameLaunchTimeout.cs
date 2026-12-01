@@ -15,7 +15,7 @@ public class SkipGameLaunchTimeout : IMethodHook
         return string.Empty;
     }
     
-    [HookMethod("WPFLauncher.Manager.Game.Launcher.auw", "n", "OriginalN")]
+    [HookMethod("WPFLauncher.Manager.Game.Launcher.auz", "n", "OriginalN")]
     public static string HookedN(object instance, Process ofy, GameM ofz, int oga)
     {
         string result = OriginalN(instance, ofy, ofz, oga);

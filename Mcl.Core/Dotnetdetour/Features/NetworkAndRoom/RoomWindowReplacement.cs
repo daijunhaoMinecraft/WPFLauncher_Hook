@@ -51,7 +51,7 @@ internal sealed class RoomWindowReplacement : IMethodHook
     {
         try
         {
-            return azf<apn>.Instance.k<LobbyGameRoomManagerView>();
+            return azi<apq>.Instance.k<LobbyGameRoomManagerView>();
         }
         catch (Exception exception)
         {

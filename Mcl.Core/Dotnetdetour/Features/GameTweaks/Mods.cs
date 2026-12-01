@@ -142,7 +142,7 @@ internal class Mods : IMethodHook
         return true;
     }
 
-    [HookMethod("WPFLauncher.Manager.Auth.ats")]
+    [HookMethod("WPFLauncher.Manager.Auth.atv")]
     public bool get_modsChanged()
     {
         if (WpfConfig.EnableVerboseLogging) PluginLog.Debug("Game", "get_modsChanged 被调用"); // 输出调试信息

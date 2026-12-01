@@ -12,7 +12,7 @@ internal class MpayLoginAccount : IMethodHook
     protected void No_RealName(int code) { }
 
     [CompilerGenerated]
-    [HookMethod("WPFLauncher.Unisdk.nx", "onLoginFinish", "No_RealName")]
+    [HookMethod("WPFLauncher.Unisdk.nz", "onLoginFinish", "No_RealName")]
     protected void onLoginFinish(int code)
     {
         if (WpfConfig.EnableVerboseLogging)

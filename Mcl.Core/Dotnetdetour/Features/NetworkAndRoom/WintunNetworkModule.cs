@@ -46,7 +46,7 @@ public class WintunRouterService
             // 1. 【修改点】使用 for 循环手动查找索引，替代 FindIndex
             // 因为 ObservableCollection<T> 没有 FindIndex 方法
             var index = -1;
-            var targetUserId = azf<arg>.Instance.User.UserID.ToString();
+            var targetUserId = azi<arj>.Instance.User.UserID.ToString();
 
             for (var i = 0; i < WebRtcVar.PlayerList.Count; i++)
                 if (WebRtcVar.PlayerList[i].UserID == targetUserId)
@@ -232,7 +232,7 @@ public class WintunRouterService
         try
         {
             var asm = WebRtcVar.CmInstance.GetType().Assembly;
-            var ateType = asm.GetType("WPFLauncher.Manager.LanGame.ate");
+            var ateType = asm.GetType("WPFLauncher.Manager.LanGame.ath");
             if (WpfConfig.EnableVerboseLogging) PluginLog.Debug("Network", $"[WebRtc]发送数据: {BitConverter.ToString(data)}");
             var sMethod = ateType.GetMethod("s", BindingFlags.Public | BindingFlags.Static);
             sMethod.Invoke(null, new object[] { peerPtr.Value, data, data.Length });

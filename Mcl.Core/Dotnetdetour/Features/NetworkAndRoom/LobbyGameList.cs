@@ -18,7 +18,7 @@ internal class LobbyGameList : IMethodHook
     }
 
     [CompilerGenerated]
-    [HookMethod("WPFLauncher.Network.Protocol.LobbyGame.age", "d", "GetLobbyGameList")]
+    [HookMethod("WPFLauncher.Network.Protocol.LobbyGame.agg", "d", "GetLobbyGameList")]
     public static void GetLobbyGameListHook(string resId, int jni, int jnj,
         Action<EntityListResponse<LobbyGameRoomEntity>> response)
     {

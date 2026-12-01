@@ -14,7 +14,7 @@ public class FixLanGameFriendShow : IMethodHook
         return new List<UserM>();
     }
 
-    [HookMethod("WPFLauncher.Model.aho", "h")]
+    [HookMethod("WPFLauncher.Model.ahq", "h")]
     public List<UserM> GetFriendList()
     {
         var friendList = OriginalFriendList();

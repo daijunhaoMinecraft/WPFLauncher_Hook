@@ -17,8 +17,8 @@ public class ChatNotificationHook : IMethodHook
     // ==========================================
     // 1. 核心拦截入口
     // ==========================================
-    [HookMethod("WPFLauncher.Network.Service.acq", "i", "I_Original")]
-    private void MCLauncherNotifyHook(UserM targetUser, aiv msg, uint targetUserId, bool isNotifyAllowed)
+    [HookMethod("WPFLauncher.Network.Service.acs", "i", "I_Original")]
+    private void MCLauncherNotifyHook(UserM targetUser, aiy msg, uint targetUserId, bool isNotifyAllowed)
     {
         if (WpfConfig.EnableChatNotifications)
         {
@@ -43,12 +43,12 @@ public class ChatNotificationHook : IMethodHook
     private bool ShouldNotify(UserM targetUser, bool isNotifyAllowed)
     {
         // 检查用户是否当前正在看这个人的聊天窗口，如果是，则不通知
-        if (azf<arb>.Instance.w(targetUser)) return false;
+        if (azi<are>.Instance.w(targetUser)) return false;
 
         // 还原原程序的内部状态管理（防止未读消息等逻辑被破坏）
         try
         {
-            ChatTabView chatTabView = azf<arb>.Instance.b();
+            ChatTabView chatTabView = azi<are>.Instance.b();
             chatTabView?.d();
             chatTabView?.a(targetUser);
         }
@@ -58,13 +58,13 @@ public class ChatNotificationHook : IMethodHook
         }
 
         // 检查系统设置中是否开启了消息通知
-        return azf<axi>.Instance.User.MsgNotify && isNotifyAllowed;
+        return azi<axl>.Instance.User.MsgNotify && isNotifyAllowed;
     }
 
     // ==========================================
     // 3. 消息内容解析 (分离文本与表情包逻辑)
     // ==========================================
-    private string ParseMessageContent(aiv msg)
+    private string ParseMessageContent(aiy msg)
     {
         ChatMsgType type = (ChatMsgType)msg.Type;
 
@@ -91,7 +91,7 @@ public class ChatNotificationHook : IMethodHook
         }
 
         // 其他类型 (如图片、文件等) 使用默认的资源提示符
-        return $"[{tp.b(type, "resource")}]";
+        return $"[{tr.b(type, "resource")}]";
     }
 
     // ==========================================
@@ -114,7 +114,7 @@ public class ChatNotificationHook : IMethodHook
                 // 点击通知气泡，自动打开对应的聊天窗口
                 notifyIcon.BalloonTipClicked += (s, e) =>
                 {
-                    azf<arb>.Instance.ChatMainWindow.a(targetUserId);
+                    azi<are>.Instance.ChatMainWindow.a(targetUserId);
                 };
 
                 // 发送通知 (持续时间参数在 Win10/11 中已被系统接管，仅作占位)
@@ -148,7 +148,7 @@ public class ChatNotificationHook : IMethodHook
     // 6. 屏蔽原方法
     // ==========================================
     [OriginalMethod]
-    private void MCLauncherNotify(UserM targetUser, aiv msg, uint targetUserId, bool isNotifyAllowed)
+    private void MCLauncherNotify(UserM targetUser, aiy msg, uint targetUserId, bool isNotifyAllowed)
     {
         // 故意留空，彻底屏蔽掉原启动器自带的 WPF 弹窗
     }

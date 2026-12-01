@@ -108,7 +108,7 @@ internal sealed class RoomSettingsUpdater : IMethodHook
     {
     }
 
-    [HookMethod("WPFLauncher.Network.Protocol.LobbyGame.age", "b", "UpdateRoomSettingOriginal")]
+    [HookMethod("WPFLauncher.Network.Protocol.LobbyGame.agg", "b", "UpdateRoomSettingOriginal")]
     public static void UpdateRoomSetting(string roomId, int visibility, bool allowSave, uint ownerId,
         Action<EntityResponse<ResetRoomSettingRequest>> callback)
     {
@@ -123,9 +123,9 @@ internal sealed class RoomSettingsUpdater : IMethodHook
 
         try
         {
-            aet.g<EntityResponse<ResetRoomSettingRequest>>(UpdateRoomResource,
+            aev.g<EntityResponse<ResetRoomSettingRequest>>(UpdateRoomResource,
                 BuildRequestBody(roomId, visibility, allowSave, ownerId, password),
-                (response, handle) => callback?.Invoke(response?.Data), aeq.a, null, false);
+                (response, handle) => callback?.Invoke(response?.Data), aes.a, null, false);
             ticket?.MarkHandled();
             PluginLog.Debug("Network", ticket == null
                 ? "Room update request sent with the current room password."
@@ -156,7 +156,7 @@ internal sealed class RoomSettingsUpdater : IMethodHook
     {
         try
         {
-            age.b(roomId, visibility, allowSave, ownerId, callback);
+            agg.b(roomId, visibility, allowSave, ownerId, callback);
             return true;
         }
         catch (Exception exception)

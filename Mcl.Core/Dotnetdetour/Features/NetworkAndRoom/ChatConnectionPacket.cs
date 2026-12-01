@@ -39,13 +39,13 @@ internal class ChatConnectionPacket : IMethodHook
     }
 
     [OriginalMethod]
-    public static void ProcessPacket(abx packet)
+    public static void ProcessPacket(abz packet)
     {
     }
 
     [CompilerGenerated]
-    [HookMethod("WPFLauncher.Network.abu", "b", "ProcessPacket")]
-    public static void ProcessPacketHook(abx packet)
+    [HookMethod("WPFLauncher.Network.abw", "b", "ProcessPacket")]
+    public static void ProcessPacketHook(abz packet)
     {
         // message.a: jsonMessage
         // message.b: moduleId
@@ -279,7 +279,7 @@ internal class ChatConnectionPacket : IMethodHook
         PluginLog.Debug("Network", $"玩家状态: {statusString} UID:{uid} xuid: {WpfConfig.SharedUidCipher.IntToHex(WpfConfig.SharedUidCipher.Encrypt(UidHelper.ToMobileUid(uint.Parse(uid))))} 玩家名: {playerName} 提示: {hint}");
         FriendStatusStore.SetPresence(uid, status != 0);
 
-        azf<arg>.Instance.ClusterList.h();
+        azi<arj>.Instance.ClusterList.h();
     }
 
     private static void HandleFriendsList(JObject jsonData)
@@ -386,7 +386,7 @@ internal class ChatConnectionPacket : IMethodHook
             WpfConfig.RoomInfo.entity.fids.Add(userId);
             WpfConfig.RoomInfo.entity.cur_num = (uint)WpfConfig.RoomInfo.entity.fids.Count;
 
-            if (WpfConfig.EnableRoomBlacklist && WpfConfig.RoomInfo.entity.owner_id == azf<arg>.Instance.User.Id)
+            if (WpfConfig.EnableRoomBlacklist && WpfConfig.RoomInfo.entity.owner_id == azi<arj>.Instance.User.Id)
             {
                 HandleBlacklistCheck(userId);
             }
@@ -605,7 +605,7 @@ internal class ChatConnectionPacket : IMethodHook
 
     private static bool IsCurrentUserRoomOwner()
     {
-        return WpfConfig.RoomInfo?.entity?.owner_id == azf<arg>.Instance.User.Id;
+        return WpfConfig.RoomInfo?.entity?.owner_id == azi<arj>.Instance.User.Id;
     }
 
     private static void KickPlayer(string userId, string playerName, string reason)
@@ -823,7 +823,7 @@ internal class ChatConnectionPacket : IMethodHook
         return true;
     }
 
-    [HookMethod("WPFLauncher.Network.Service.ada", "d", "SendMessage")]
+    [HookMethod("WPFLauncher.Network.Service.adc", "d", "SendMessage")]
     public bool SendMessage_Hook(byte ServerID, object[] Data, object ifg = null, bool ErrorLog = true)
     {
         var ResultBool = SendMessage(ServerID, Data, ifg, ErrorLog);
