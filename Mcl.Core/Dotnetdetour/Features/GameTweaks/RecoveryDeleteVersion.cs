@@ -10,13 +10,13 @@ namespace Mcl.Core.Dotnetdetour.Features.GameTweaks;
 public class RecoveryDeleteVersion : IMethodHook
 {
     // 恢复网易删除的版本
-    [HookMethod("WPFLauncher.Model.aie", "g", null)]
+    [HookMethod("WPFLauncher.Model.aig", "g", null)]
     public static List<GameVersion> GetVersions()
     {
         return GetDisplayableVersions();
     }
 
-    [HookMethod("WPFLauncher.ViewModel.Launcher.jz", "ar", null)]
+    [HookMethod("WPFLauncher.ViewModel.Launcher.kb", "ar", null)]
     protected virtual List<GameVersion> GetVersionList()
     {
         List<GameVersion> list = GetDisplayableVersions();

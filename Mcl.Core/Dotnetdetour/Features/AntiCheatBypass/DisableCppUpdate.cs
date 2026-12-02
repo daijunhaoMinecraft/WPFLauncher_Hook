@@ -41,7 +41,7 @@ internal class DisableCppUpdate : IMethodHook
     }
 
     [CompilerGenerated]
-    [HookMethod("WPFLauncher.Model.Game.ale", "fn", "No_Update")]
+    [HookMethod("WPFLauncher.Model.Game.alh", "fn", "No_Update")]
     public bool CheckUpdate(bool skipValidation = true)
     {
         if (WpfConfig.EnableWebServer)

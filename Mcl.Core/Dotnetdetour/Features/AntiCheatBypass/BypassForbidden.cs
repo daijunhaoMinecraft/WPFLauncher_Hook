@@ -13,7 +13,7 @@ public class BypassForbidden : IMethodHook
         return true;
     }
 
-    [HookMethod("WPFLauncher.Manager.apm", "ag", "CheckDisableOriginal")]
+    [HookMethod("WPFLauncher.Manager.app", "ag", "CheckDisableOriginal")]
     public bool CheckDisableHook(string key)
     {
         var result = CheckDisable(key);

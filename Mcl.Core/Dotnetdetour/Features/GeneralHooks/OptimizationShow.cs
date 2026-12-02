@@ -6,7 +6,7 @@ namespace Mcl.Core.Dotnetdetour.Features.GeneralHooks;
 // 优化加载显示
 public class OptimizationShow : IMethodHook
 {
-    [HookMethod("WPFLauncher.Manager.Game.Pipeline.avp", "a", null)]
+    [HookMethod("WPFLauncher.Manager.Game.Pipeline.avs", "a", null)]
     public static string LoadingText(string nowStep)
     {
         return nowStep;

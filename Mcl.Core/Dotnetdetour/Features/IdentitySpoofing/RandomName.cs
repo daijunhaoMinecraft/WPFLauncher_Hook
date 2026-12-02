@@ -43,7 +43,7 @@ public class RandomNameGenerator
             try
             {
                 var text = ResourcePath + dictName + ".json";
-                var value = we.i(text).value;
+                var value = wg.i(text).value;
                 dictionary = JsonConvert.DeserializeObject<Dictionary<string, Dictionary<string, string>>>(value);
                 dictCache.Add(dictName, dictionary);
             }
@@ -98,7 +98,7 @@ public class RandomNameGenerator
             var text = generator();
             if (!string.IsNullOrEmpty(text))
             {
-                if ((!checkDuplicate || !azf<ul>.Instance.g(text)) && !(text == exclude))
+                if ((!checkDuplicate || !azi<un>.Instance.g(text)) && !(text == exclude))
                 {
                     if (validator == null) return text;
                     if (validator(text)) return text;
@@ -197,7 +197,7 @@ public class RandomNameGenerator
 
     public static bool IsCanGenerateName(string word)
     {
-        var num = ur.a(word);
+        var num = ut.a(word);
         return num >= 3f && num <= 12f;
     }
 

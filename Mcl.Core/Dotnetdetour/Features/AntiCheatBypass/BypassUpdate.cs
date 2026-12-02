@@ -22,7 +22,7 @@ public class BypassUpdate : IMethodHook
     }
 
     /// <summary>默认返回 false：无论宿主何时调用更新检查，都阻止其执行官方更新。</summary>
-    [HookMethod("WPFLauncher.Update.xw", "h", "WpfLauncherUpdate")]
+    [HookMethod("WPFLauncher.Update.xy", "h", "WpfLauncherUpdate")]
     public bool WpfLauncherUpdateHook()
     {
         if (Interlocked.Exchange(ref _blockedLogged, 1) == 0)

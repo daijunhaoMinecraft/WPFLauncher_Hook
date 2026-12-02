@@ -232,7 +232,7 @@ public class NetClient : INetClient
                         bool checkResult = MgbSdkSauthChecker.Check(sauthJson, out string error);
                         if (checkResult == false)
                         {
-                            uz.n(error);
+                            vb.n(error);
                         }
                     }
                     catch (Exception e)

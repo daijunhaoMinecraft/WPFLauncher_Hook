@@ -40,7 +40,7 @@ public class DownloadEvent : IMethodHook
     {
     }
 
-    [HookMethod("WPFLauncher.Network.acd", "c")]
+    [HookMethod("WPFLauncher.Network.acf", "c")]
     public void DownloadFileHook(object instance)
     {
         if (!WpfConfig.EnableParallelDownloads)
@@ -420,7 +420,7 @@ public class DownloadEvent : IMethodHook
     private object ResolveRealInstance(object instance)
     {
         if (instance == null) return null;
-        if (instance.GetType().FullName == "WPFLauncher.Network.acd") return instance;
+        if (instance.GetType().FullName == "WPFLauncher.Network.acf") return instance;
         if (instance is Delegate del) return del.Target;
         var f = instance.GetType().GetField("_target", BindingFlags.NonPublic | BindingFlags.Instance);
         if (f != null)
@@ -449,7 +449,7 @@ public class DownloadEvent : IMethodHook
     {
         // int code = (int)method.Invoke(null, new object[] { zip, dest, "", overwrite, wkA, cb });
 
-        var num4 = wa.a(zip, dest, "", overwrite, wk.a, cb);
+        var num4 = wc.a(zip, dest, "", overwrite, wm.a, cb);
         if (num4 != 0)
         {
             PluginLog.Error("Download", "[Unzip Error] code={0} dest={1} path={2}", num4, dest, zip);

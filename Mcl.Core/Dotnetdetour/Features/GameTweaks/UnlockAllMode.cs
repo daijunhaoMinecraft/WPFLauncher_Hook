@@ -19,7 +19,7 @@ internal class UnlockAllMode : IMethodHook
     }
 
     [CompilerGenerated]
-    [HookMethod("WPFLauncher.Manager.GrayUpdate.aud", "m", "EnableGrayUpdateFeature")]
+    [HookMethod("WPFLauncher.Manager.GrayUpdate.aug", "m", "EnableGrayUpdateFeature")]
     public bool EnableGrayUpdateFeatureHook(GrayUpdateType feature)
     {
         // 获取 GrayUpdateType 的名称

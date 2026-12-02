@@ -18,12 +18,12 @@ namespace Mcl.Core.Dotnetdetour.Features.Optizime;
 
 public class SkinShowerFix : IMethodHook
 {
-	[HookMethod("WPFLauncher.View.Launcher.gb", "z", null)]
+	[HookMethod("WPFLauncher.View.Launcher.gd", "z", null)]
 	// 注意：这里的 bzp 参数类型改为了 IDictionary，绕过 gb.SkinPart 的访问限制
 	public static List<InteractiveVisual3D> z(BitmapSource bzn, SkinGemotry bzo, IDictionary bzp = null)
 	{
 		// 1. 获取隐藏类 gb 的 Type
-		Type gbType = typeof(SkinShower).Assembly.GetType("WPFLauncher.View.Launcher.gb");
+		Type gbType = typeof(SkinShower).Assembly.GetType("WPFLauncher.View.Launcher.gd");
 
 		// 2. 反射调用 gb.aa()
 		MethodInfo aaMethod = gbType.GetMethod("aa", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
@@ -138,11 +138,11 @@ public class SkinShowerFix : IMethodHook
 		return list;
 	}
 	
-	[HookMethod("WPFLauncher.View.Launcher.gb", "y", null)]
+	[HookMethod("WPFLauncher.View.Launcher.gd", "y", null)]
 	public static void y(MeshGeometry3D bzg, double[] bzh, double[] bzi, double[] bzj, double[] bzk, double bzl, bool bzm)
 	{
 		// 1. 反射获取 gb 类 和 x 方法
-		Type gbType = typeof(SkinShower).Assembly.GetType("WPFLauncher.View.Launcher.gb");
+		Type gbType = typeof(SkinShower).Assembly.GetType("WPFLauncher.View.Launcher.gd");
 		MethodInfo xMethod = gbType?.GetMethod("x", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
 		
 		double num = Math.Floor(bzi[2]);   // UV 用 floor

@@ -8,7 +8,7 @@ namespace Mcl.Core.Dotnetdetour.Features.IdentitySpoofing;
 
 public class SpoofDeviceInfo : IMethodHook
 {
-    public const string ClassName = "WPFLauncher.Manager.aqm";
+    public const string ClassName = "WPFLauncher.Manager.aqp";
     
     public static string RandomStr(int len, string[] arr = null)
     {

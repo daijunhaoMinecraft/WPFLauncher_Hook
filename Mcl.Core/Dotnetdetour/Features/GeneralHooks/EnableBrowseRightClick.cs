@@ -6,7 +6,7 @@ namespace Mcl.Core.Dotnetdetour.Features.GeneralHooks;
 
 public class EnableBrowseRightClick : IMethodHook
 {
-    [HookMethod("WPFLauncher.View.cx", "OnContextMenuCommand")]
+    [HookMethod("WPFLauncher.View.cz", "OnContextMenuCommand")]
     public bool OnContextMenuCommand(IWebBrowser chromiumWebBrowser, IBrowser browser, IFrame frame,
         IContextMenuParams parameters, CefMenuCommand commandId, CefEventFlags eventFlags)
     {

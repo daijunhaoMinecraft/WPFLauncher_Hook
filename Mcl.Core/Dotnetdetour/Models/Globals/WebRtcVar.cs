@@ -64,7 +64,7 @@ public class WebRtcVar
 
     public static object CmInstance = null;
     public static string MyPeerId = string.Empty;
-    public static ait LanGameManager = null;
+    public static aiw LanGameManager = null;
 
     public static WintunRouterService WintunNetworkService = new();
     public static ConcurrentDictionary<string, UnifiedSession> Sessions = new();
@@ -116,7 +116,7 @@ public class WebRtcVar
         else
             PlayerList.Clear();
 
-        if (LanGameManager != null && LanGameManager.aya != null) LanGameManager.aya.e(null);
+        if (LanGameManager != null && LanGameManager.ayi != null) LanGameManager.ayi.e(null);
     }
 
     private static void StartCleanupTask()
@@ -164,18 +164,18 @@ public class WebRtcVar
         return (Dictionary<string, IntPtr>)fieldD.GetValue(CmInstance);
     }
 
-    public static av GetCompressor(IntPtr ptr)
+    public static ax GetCompressor(IntPtr ptr)
     {
         var dictS = GetCompressListFunction();
         if (dictS.TryGetValue(ptr, out var compressor)) return compressor;
         return null;
     }
 
-    public static Dictionary<IntPtr, av> GetCompressListFunction()
+    public static Dictionary<IntPtr, ax> GetCompressListFunction()
     {
-        if (CmInstance == null) return new Dictionary<IntPtr, av>();
+        if (CmInstance == null) return new Dictionary<IntPtr, ax>();
         var fieldS = CmInstance.GetType().GetField("s", BindingFlags.NonPublic | BindingFlags.Instance);
-        return (Dictionary<IntPtr, av>)fieldS.GetValue(CmInstance);
+        return (Dictionary<IntPtr, ax>)fieldS.GetValue(CmInstance);
     }
 
     public static void ClearActiveRoomsViaReflection()
@@ -185,13 +185,13 @@ public class WebRtcVar
             Type atnType = null;
             foreach (var asm in AppDomain.CurrentDomain.GetAssemblies())
             {
-                atnType = asm.GetType("WPFLauncher.Manager.LanGame.atn", false, true);
+                atnType = asm.GetType("WPFLauncher.Manager.LanGame.atq", false, true);
                 if (atnType != null) break;
             }
 
             if (atnType == null) return;
 
-            var azeOpenType = typeof(azf<>);
+            var azeOpenType = typeof(azi<>);
             if (azeOpenType == null) return;
 
             var azeClosedType = azeOpenType.MakeGenericType(atnType);

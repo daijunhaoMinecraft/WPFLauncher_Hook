@@ -18,15 +18,15 @@ public class MinecraftPath : IMethodHook
         return "";
     }
 
-    [HookMethod("WPFLauncher.Util.tb", "c", "ChangeMinecraftPath")]
+    [HookMethod("WPFLauncher.Util.td", "c", "ChangeMinecraftPath")]
     public static string GetMinecraftPath(GameVersion version = GameVersion.NONE)
     {
         var MinecraftPath = ChangeMinecraftPath();
-        var NowMinecraftPath = Path.Combine(new[] { tb.n, "Game", ".minecraft" });
+        var NowMinecraftPath = Path.Combine(new[] { td.n, "Game", ".minecraft" });
         return NowMinecraftPath;
     }
 
-    [HookMethod("WPFLauncher.Util.we", "ac", null)]
+    [HookMethod("WPFLauncher.Util.wg", "ac", null)]
     public static bool CheckPermission(string directory)
     {
         PluginLog.Info("Game", $"开始检查目录状态: \"{directory}\"");
@@ -106,7 +106,7 @@ public class MinecraftPath : IMethodHook
         }
     }
 
-    [HookMethod("WPFLauncher.Util.tb", "i")]
+    [HookMethod("WPFLauncher.Util.td", "i")]
     private static string InitializeBedrockPath()
     {
         var result = "";
@@ -119,7 +119,7 @@ public class MinecraftPath : IMethodHook
         {
             PluginLog.Error("Game", 
                 $"MinecraftBENeteasePath not valid permission: {regGetPath} | {userSelectPath}");
-            result = Path.Combine(tb.n, "MinecraftBENeteasePath");
+            result = Path.Combine(td.n, "MinecraftBENeteasePath");
             RegistryHelper.SetValue("MinecraftBENeteasePath", result);
         }
 

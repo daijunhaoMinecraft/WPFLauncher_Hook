@@ -389,12 +389,12 @@ public class SimpleHttpServer
                 var gbkBytes = gbkEncoding.GetBytes(requestBody);
                 var decodedFromGBK = Encoding.UTF8.GetString(gbkBytes);
                 var http = new HttpClient();
-                var userToken = ss.e(contentAfterApiPost, decodedFromGBK);
+                var userToken = su.e(contentAfterApiPost, decodedFromGBK);
                 http.DefaultRequestHeaders.Clear();
-                http.DefaultRequestHeaders.Add("user-id", azf<arg>.Instance.User.Id);
+                http.DefaultRequestHeaders.Add("user-id", azi<arj>.Instance.User.Id);
                 http.DefaultRequestHeaders.Add("user-token", userToken);
                 var content = new StringContent(decodedFromGBK, Encoding.UTF8, "application/json");
-                var responseData = http.PostAsync(azf<axi>.Instance.Url.ApiGatewayUrl + contentAfterApiPost, content)
+                var responseData = http.PostAsync(azi<axl>.Instance.Url.ApiGatewayUrl + contentAfterApiPost, content)
                     .Result;
                 var get_result = responseData.Content.ReadAsStringAsync().Result;
                 try
@@ -440,13 +440,13 @@ public class SimpleHttpServer
 
 
                     var httpClient = new HttpClient();
-                    var userTokenValue = ss.e(contentAfterApiPost, requestBody);
+                    var userTokenValue = su.e(contentAfterApiPost, requestBody);
                     httpClient.DefaultRequestHeaders.Clear();
-                    httpClient.DefaultRequestHeaders.Add("user-id", azf<arg>.Instance.User.Id);
+                    httpClient.DefaultRequestHeaders.Add("user-id", azi<arj>.Instance.User.Id);
                     httpClient.DefaultRequestHeaders.Add("user-token", userTokenValue);
                     var stringContent = new StringContent(requestBody, Encoding.UTF8, "application/json");
                     var httpResponseData = httpClient
-                        .PostAsync(azf<axi>.Instance.Url.ApiGatewayUrl + contentAfterApiPost, stringContent).Result;
+                        .PostAsync(azi<axl>.Instance.Url.ApiGatewayUrl + contentAfterApiPost, stringContent).Result;
                     var resultContent = httpResponseData.Content.ReadAsStringAsync().Result;
                     try
                     {
@@ -464,11 +464,11 @@ public class SimpleHttpServer
                 if (!IsPostFlag)
                 {
                     var http = new HttpClient();
-                    var userToken = ss.e(contentAfterApiPost, "");
+                    var userToken = su.e(contentAfterApiPost, "");
                     http.DefaultRequestHeaders.Clear();
-                    http.DefaultRequestHeaders.Add("user-id", azf<arg>.Instance.User.Id);
+                    http.DefaultRequestHeaders.Add("user-id", azi<arj>.Instance.User.Id);
                     http.DefaultRequestHeaders.Add("user-token", userToken);
-                    var responseData = http.GetAsync(azf<axi>.Instance.Url.ApiGatewayUrl + contentAfterApiPost).Result;
+                    var responseData = http.GetAsync(azi<axl>.Instance.Url.ApiGatewayUrl + contentAfterApiPost).Result;
                     var get_result = responseData.Content.ReadAsStringAsync().Result;
                     try
                     {
@@ -503,7 +503,7 @@ public class SimpleHttpServer
             if (context.Request.HttpMethod == "POST")
             {
                 var http = new HttpClient();
-                var userToken = ss.e(contentAfterApiPost, requestBody);
+                var userToken = su.e(contentAfterApiPost, requestBody);
                 SendResponse.UserToken = userToken;
             }
             else if (context.Request.HttpMethod == "GET")
@@ -523,7 +523,7 @@ public class SimpleHttpServer
                     }
 
                     var httpClient = new HttpClient();
-                    var userTokenValue = ss.e(contentAfterApiPost, requestBody);
+                    var userTokenValue = su.e(contentAfterApiPost, requestBody);
                     SendResponse.UserToken = userTokenValue;
                     IsPostFlag = true;
                 }
@@ -531,7 +531,7 @@ public class SimpleHttpServer
                 if (!IsPostFlag)
                 {
                     var http = new HttpClient();
-                    var userToken = ss.e(contentAfterApiPost, "");
+                    var userToken = su.e(contentAfterApiPost, "");
                     SendResponse.UserToken = userToken;
                 }
             }
@@ -547,18 +547,18 @@ public class SimpleHttpServer
         switch (context.Request.Url.AbsolutePath)
         {
             case "/test":
-                var adeType = typeof(ade);
+                var adeType = typeof(adg);
                 var ffield = adeType.GetField("f", BindingFlags.NonPublic | BindingFlags.Static);
                 var cfield = adeType.GetField("c", BindingFlags.Public | BindingFlags.Instance);
 
                 if (ffield == null)
                     SendResponse.error = 1;
                 else
-                    SendResponse.f = ffield.GetValue(azf<arg>.Instance);
+                    SendResponse.f = ffield.GetValue(azi<arj>.Instance);
                 if (cfield == null)
                     SendResponse.error = 2;
                 else
-                    SendResponse.c = cfield.GetValue(azf<arg>.Instance);
+                    SendResponse.c = cfield.GetValue(azi<arj>.Instance);
                 break;
             case "/help":
                 // 重定向到URL : https://wpflauncherhook.apifox.cn/
@@ -582,19 +582,19 @@ public class SimpleHttpServer
                 // ;
                 SendResponse.UserInfo =
                     JsonConvert.DeserializeObject<JObject>(
-                        JsonConvert.SerializeObject(azf<arg>.Instance.User));
-                SendResponse.NotifyMessageList = azf<arg>.Instance.NotifyMessageList;
-                SendResponse.RepairList = azf<arg>.Instance.RepairList;
-                SendResponse.ClusterList = azf<arg>.Instance.ClusterList;
-                SendResponse.JavaFixM = azf<arg>.Instance.JavaFixM;
+                        JsonConvert.SerializeObject(azi<arj>.Instance.User));
+                SendResponse.NotifyMessageList = azi<arj>.Instance.NotifyMessageList;
+                SendResponse.RepairList = azi<arj>.Instance.RepairList;
+                SendResponse.ClusterList = azi<arj>.Instance.ClusterList;
+                SendResponse.JavaFixM = azi<arj>.Instance.JavaFixM;
                 SendResponse.UserM =
                     JsonConvert.DeserializeObject<JObject>(
-                        JsonConvert.SerializeObject(azf<UserM>.Instance));
+                        JsonConvert.SerializeObject(azi<UserM>.Instance));
                 break;
             case "/get_x19info":
                 SendResponse =
                     JsonConvert.DeserializeObject<JObject>(
-                        JsonConvert.SerializeObject(azf<axi>.Instance));
+                        JsonConvert.SerializeObject(azi<axl>.Instance));
                 break;
             case "/get_roominfo":
                 if (WpfConfig.RoomInfo != null)
@@ -623,10 +623,10 @@ public class SimpleHttpServer
                     response.UserInputPassword = WpfConfig.Password;
 
                     // 设置当前用户ID
-                    response.currentUserId = azf<arg>.Instance.User.Id;
+                    response.currentUserId = azi<arj>.Instance.User.Id;
 
                     // 判断是否是房主
-                    response.isOwner = entity.owner_id == azf<arg>.Instance.User.Id;
+                    response.isOwner = entity.owner_id == azi<arj>.Instance.User.Id;
 
                     // 房间黑名单配置信息
                     response.isRoomBlacklistEnabled = WpfConfig.EnableRoomBlacklist;
@@ -737,10 +737,10 @@ public class SimpleHttpServer
                 SendResponse.UserJoinTime = WpfConfig.JoinOrCreateTime;
                 SendResponse.PlayerList = WpfConfig.RoomPlayerList;
                 // 设置当前用户ID
-                SendResponse.currentUserId = azf<arg>.Instance.User.Id;
+                SendResponse.currentUserId = azi<arj>.Instance.User.Id;
 
                 // 判断是否是房主
-                SendResponse.isOwner = WpfConfig.RoomInfo.entity.owner_id == azf<arg>.Instance.User.Id;
+                SendResponse.isOwner = WpfConfig.RoomInfo.entity.owner_id == azi<arj>.Instance.User.Id;
 
                 // 房间黑名单配置信息
                 SendResponse.isRoomBlacklistEnabled = WpfConfig.EnableRoomBlacklist;
@@ -748,7 +748,7 @@ public class SimpleHttpServer
                 break;
             case "/get_pathinfo":
                 var staticMembers =
-                    typeof(tb).GetFields(BindingFlags.Static | BindingFlags.Public);
+                    typeof(td).GetFields(BindingFlags.Static | BindingFlags.Public);
 
                 foreach (var member in staticMembers)
                     ((IDictionary<string, object>)SendResponse)[member.Name] =
@@ -759,13 +759,13 @@ public class SimpleHttpServer
                         JsonConvert.SerializeObject(SendResponse));
                 break;
             case "/get_userCppToken":
-                var text = ss.f();
-                var array = tk.c(text);
+                var text = su.f();
+                var array = tm.c(text);
                 SendResponse.UserCppToken = text;
                 SendResponse.Base64Token = Convert.ToBase64String(array);
                 break;
             case "/get_RecvInfo":
-                SendResponse = new { ade.SendKey, ade.RecvKey, DataList = WpfConfig.ReceivedMessages };
+                SendResponse = new { adg.SendKey, adg.RecvKey, DataList = WpfConfig.ReceivedMessages };
                 break;
             case "/get_RoomBlacklist":
                 if (WpfConfig.EnableRoomBlacklist) // 判断房间黑名单功能是否开启
@@ -878,7 +878,7 @@ public class SimpleHttpServer
                         if (contentType.ToLower().Contains("charset=utf-8"))
                             message = Encoding.UTF8.GetString(Encoding.Default.GetBytes(message));
 
-                        new acq().e(ChatUserID, message);
+                        new acs().e(ChatUserID, message);
                         var startTime = DateTime.Now;
                         while (true)
                         {
@@ -943,7 +943,7 @@ public class SimpleHttpServer
                         if (contentType.ToLower().Contains("charset=utf-8"))
                             message = Encoding.UTF8.GetString(Encoding.Default.GetBytes(message));
 
-                        new acq().a(GroupID, message);
+                        new acs().a(GroupID, message);
                         var startTime = DateTime.Now;
                         while (true)
                         {
@@ -1150,7 +1150,7 @@ public class SimpleHttpServer
                             File.WriteAllText(blacklistFilePath, JsonConvert.SerializeObject(WpfConfig.RoomBlacklist));
 
                             // 如果当前用户是房主，尝试踢出黑名单用户
-                            var currentUserId = azf<arg>.Instance.User.Id;
+                            var currentUserId = azi<arj>.Instance.User.Id;
                             if (WpfConfig.RoomInfo.entity.owner_id == currentUserId &&
                                 WpfConfig.RoomInfo.entity.fids.Contains(userId))
                                 try
@@ -1218,7 +1218,7 @@ public class SimpleHttpServer
                         else
                         {
                             // 检查当前用户是否是房主
-                            var currentUserId = azf<arg>.Instance.User.Id;
+                            var currentUserId = azi<arj>.Instance.User.Id;
                             if (WpfConfig.RoomInfo.entity.owner_id != currentUserId)
                                 SendResponse = JToken.FromObject(new { error = 1, message = "只有房主才能踢出玩家" });
                             else if (!WpfConfig.RoomInfo.entity.fids.Contains(userId))
@@ -1387,12 +1387,12 @@ public class SimpleHttpServer
                             // GetParams
                             var rawQuery = context.Request.Url.Query;
                             var queryParams = ParseQueryString(rawQuery);
-                            var CreateRoomInfo = new jo();
+                            var CreateRoomInfo = new jq();
                             CreateRoomInfo.Password = queryParams["Password"] ?? string.Empty;
                             CreateRoomInfo.MaxPlayer = uint.TryParse(queryParams["MaxPlayer"], out var maxPlayer)
                                 ? maxPlayer
                                 : 10;
-                            CreateRoomInfo.WorldName = queryParams["WorldName"] ?? azf<arg>.Instance.User.Id;
+                            CreateRoomInfo.WorldName = queryParams["WorldName"] ?? azi<arj>.Instance.User.Id;
                             var VisibilityStatus = queryParams["Visibility"];
                             if (string.IsNullOrEmpty(VisibilityStatus)) VisibilityStatus = "OPEN";
                             if (VisibilityStatus == "OPEN")
@@ -1419,17 +1419,17 @@ public class SimpleHttpServer
                             try
                             {
                                 // 获取程序集中的类型
-                                var assembly = Assembly.GetAssembly(typeof(jo)) ?? Assembly.GetExecutingAssembly();
+                                var assembly = Assembly.GetAssembly(typeof(jq)) ?? Assembly.GetExecutingAssembly();
 
                                 // 查找 aqf 类型
-                                var aqfType = assembly.GetType("WPFLauncher.Manager.aqf") ??
-                                              assembly.GetTypes().FirstOrDefault(t => t.Name == "aqf");
+                                var aqfType = assembly.GetType("WPFLauncher.Manager.aqi") ??
+                                              assembly.GetTypes().FirstOrDefault(t => t.Name == "aqi");
 
                                 if (aqfType != null)
                                 {
                                     // 查找 kc 类型
-                                    var kcType = assembly.GetType("WPFLauncher.ViewModel.Launcher.kc") ??
-                                                 assembly.GetTypes().FirstOrDefault(t => t.Name == "kc");
+                                    var kcType = assembly.GetType("WPFLauncher.ViewModel.Launcher.ke") ??
+                                                 assembly.GetTypes().FirstOrDefault(t => t.Name == "ke");
 
                                     if (kcType != null)
                                     {
@@ -1500,7 +1500,7 @@ public class SimpleHttpServer
                             }
 
                             // 获取 jo 类的类型信息
-                            var joType = typeof(jo);
+                            var joType = typeof(jq);
 
                             // 明确指定要调用的方法：a(object obj)
                             methodA = joType.GetMethod(
@@ -1554,23 +1554,23 @@ public class SimpleHttpServer
                                     try
                                     {
                                         // 获取 aul 单例（在 UI 线程中安全）
-                                        var aulInstance = Singleton<aum>.Instance;
+                                        var aulInstance = Singleton<aup>.Instance;
                                         if (aulInstance == null)
                                         {
                                             dispatchException =
-                                                new InvalidOperationException("WPFLauncher.Manager.Game.aum 单例未初始化");
+                                                new InvalidOperationException("WPFLauncher.Manager.Game.aup 单例未初始化");
                                             return;
                                         }
 
                                         // 调用 g 方法（现在在 UI 线程，可以安全创建 cm 窗口）
-                                        var gMethod = typeof(aum).GetMethod("g",
+                                        var gMethod = typeof(aup).GetMethod("g",
                                             BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic,
                                             null, new[] { typeof(string), typeof(bool) }, null);
 
                                         if (gMethod == null)
                                         {
                                             dispatchException =
-                                                new MissingMethodException("未找到 WPFLauncher.Manager.Game.aum.g 方法");
+                                                new MissingMethodException("未找到 WPFLauncher.Manager.Game.aup.g 方法");
                                             return;
                                         }
 
@@ -1602,7 +1602,7 @@ public class SimpleHttpServer
                     }
                     else if (context.Request.Url.AbsolutePath.StartsWith("/LeftRoom"))
                     {
-                        var lobbyGameRoomManagerView = azf<apn>.Instance.k<LobbyGameRoomManagerView>();
+                        var lobbyGameRoomManagerView = azi<apq>.Instance.k<LobbyGameRoomManagerView>();
                         if (lobbyGameRoomManagerView != null)
                         {
                             // 使用Dispatcher确保在UI线程上访问DataContext
@@ -1813,7 +1813,7 @@ public class SimpleHttpServer
                                 }
                                 else
                                 {
-                                    new acq().e(ChatUserID, message);
+                                    new acs().e(ChatUserID, message);
                                     var startTime = DateTime.Now;
                                     while (true)
                                     {

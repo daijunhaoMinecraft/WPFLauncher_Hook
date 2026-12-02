@@ -63,7 +63,7 @@ public class WpfConfig
     public static int DownloadWorkerCount = 8;
     public static bool EnableParallelDownloads = false;
     public static int ParallelDownloadThresholdMb = 30;
-    public static string BedrockDirectory = tb.s;
+    public static string BedrockDirectory = td.s;
     public static bool EnableBedrockCacheCleanup = false;
     public static bool EnableBedrockMcpCopy = false;
     public static string BedrockPackcacheDirectory = Path.Combine(

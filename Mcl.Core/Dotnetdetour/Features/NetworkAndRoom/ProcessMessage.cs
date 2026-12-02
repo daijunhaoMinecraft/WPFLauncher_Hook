@@ -30,7 +30,7 @@ public class ProcessMessage : IMethodHook
     {
     }
 
-    [HookMethod("WebRtc.NET.cm", ".ctor", "Original_ctor")]
+    [HookMethod("WebRtc.NET.co", ".ctor", "Original_ctor")]
     private static void Hook_ctor(object target, long peerId, string webSocketConnectUrl, bool isCompress)
     {
         WebRtcVar.CmInstance = target;
@@ -38,7 +38,7 @@ public class ProcessMessage : IMethodHook
         Original_ctor(target, peerId, webSocketConnectUrl, isCompress);
     }
 
-    [HookMethod("WebRtc.NET.cm", "p", "Original_p")]
+    [HookMethod("WebRtc.NET.co", "p", "Original_p")]
     private static void Hook_p(object target, string peerId, IntPtr dataPtr, int dataSize)
     {
         WebRtcVar.CmInstance = target;
@@ -294,7 +294,7 @@ public class ProcessMessage : IMethodHook
         try
         {
             var asm = WebRtcVar.CmInstance.GetType().Assembly;
-            var ateType = asm.GetType("WPFLauncher.Manager.LanGame.ate");
+            var ateType = asm.GetType("WPFLauncher.Manager.LanGame.ath");
             var sMethod = ateType.GetMethod("s", BindingFlags.Public | BindingFlags.Static);
             if (WpfConfig.EnableVerboseLogging)
                 PluginLog.Debug("Network", 
@@ -324,7 +324,7 @@ public class ProcessMessage : IMethodHook
         try
         {
             var asm = WebRtcVar.CmInstance.GetType().Assembly;
-            var ateType = asm.GetType("WPFLauncher.Manager.LanGame.ate");
+            var ateType = asm.GetType("WPFLauncher.Manager.LanGame.ath");
             var sMethod = ateType.GetMethod("s", BindingFlags.Public | BindingFlags.Static);
             if (WpfConfig.EnableVerboseLogging)
                 PluginLog.Debug("Network", 
@@ -352,7 +352,7 @@ public class ProcessMessage : IMethodHook
         try
         {
             var asm = WebRtcVar.CmInstance.GetType().Assembly;
-            var ateType = asm.GetType("WPFLauncher.Manager.LanGame.ate");
+            var ateType = asm.GetType("WPFLauncher.Manager.LanGame.ath");
             var sMethod = ateType.GetMethod("s", BindingFlags.Public | BindingFlags.Static);
             if (WpfConfig.EnableVerboseLogging)
                 PluginLog.Debug("Network", 
@@ -376,7 +376,7 @@ public class ProcessMessage : IMethodHook
         return true;
     }
 
-    [HookMethod("WPFLauncher.Network.TransService.ace", "b", "processReceiveTransferMessage")]
+    [HookMethod("WPFLauncher.Network.TransService.acg", "b", "processReceiveTransferMessage")]
     private bool processReceiveTransferMessage_HookMethod(ushort messageId, byte[] messageData)
     {
         try
@@ -462,8 +462,8 @@ public class ProcessMessage : IMethodHook
                     {
                         var player = new LanGamePlayerInfo
                         {
-                            Name = azf<arg>.Instance.User.Nickname,
-                            UserID = azf<arg>.Instance.User.UserID.ToString(),
+                            Name = azi<arj>.Instance.User.Nickname,
+                            UserID = azi<arj>.Instance.User.UserID.ToString(),
                             PeerId = "Any",
                             VirtualIp = "",
                             Status = "无状态"
@@ -498,7 +498,7 @@ public class ProcessMessage : IMethodHook
     {
     }
 
-    [HookMethod("WebRtc.NET.cm", "s", "OriginalOnDataClose")]
+    [HookMethod("WebRtc.NET.co", "s", "OriginalOnDataClose")]
     private void OnDataClose(string peerId)
     {
         // 尝试取值
@@ -528,7 +528,7 @@ public class ProcessMessage : IMethodHook
     {
     }
 
-    [HookMethod("WebRtc.NET.cm", "f", "Original_WebSocket_WebRtc_OnMessage")]
+    [HookMethod("WebRtc.NET.co", "f", "Original_WebSocket_WebRtc_OnMessage")]
     private void WebSocket_OnMessage(string Message)
     {
         PluginLog.Debug("Network", $"[WebSocket_WebRtc]收到消息:{Message}");
@@ -540,7 +540,7 @@ public class ProcessMessage : IMethodHook
     {
     }
 
-    [HookMethod("WebRtc.NET.cm", "h", "Original_WebSocket_WebRtc_SendMessage")]
+    [HookMethod("WebRtc.NET.co", "h", "Original_WebSocket_WebRtc_SendMessage")]
     private void WebSocket_SendMessage(string Message)
     {
         PluginLog.Debug("Network", $"[WebSocket_WebRtc]发送消息:{Message}");
@@ -567,7 +567,7 @@ public class ProcessMessage : IMethodHook
     {
     }
 
-    [HookMethod("WPFLauncher.Network.acb", "b", "handleReceiveLauncherMessage")]
+    [HookMethod("WPFLauncher.Network.acd", "b", "handleReceiveLauncherMessage")]
     public void HandleLauncherRecv(ushort messageId, byte[] messageData)
     {
         PluginLog.Debug("Network", "--- [Launcher <<< RECV] ---");
@@ -583,7 +583,7 @@ public class ProcessMessage : IMethodHook
     {
     }
 
-    [HookMethod("WPFLauncher.Manager.LanGame.atk", "g", "SendLauncherMessage")]
+    [HookMethod("WPFLauncher.Manager.LanGame.atn", "g", "SendLauncherMessage")]
     public void HandleLauncherSend(byte[] messageData)
     {
         PluginLog.Debug("Network", "--- [Launcher <<< SEND] ---");

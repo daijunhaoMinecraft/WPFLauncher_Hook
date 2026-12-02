@@ -11,9 +11,9 @@ namespace Mcl.Core.Dotnetdetour.Features.GeneralHooks
 {
     public partial class ChangeIPWindow : Window
     {
-        private readonly akv _roomInfo;
+        private readonly aky _roomInfo;
 
-        public ChangeIPWindow(akv roomInfo)
+        public ChangeIPWindow(aky roomInfo)
         {
             InitializeComponent();
             _roomInfo = roomInfo;
@@ -65,7 +65,7 @@ namespace Mcl.Core.Dotnetdetour.Features.GeneralHooks
                 PluginLog.Info("UI", $"[CustomIP] CppGamePath: {sCppGameConfigPath}");
                 
                 // 覆盖 temp.config
-                File.WriteAllText(Path.Combine(tb.n, "temp", "temp.config"),
+                File.WriteAllText(Path.Combine(td.n, "temp", "temp.config"),
                     JsonConvert.SerializeObject(_roomInfo.CppGameCfg));
                 
                 PluginLog.Info("UI", "[CustomIP] Config Saved!");
