@@ -33,7 +33,7 @@ foreach ($file in Get-ChildItem -LiteralPath (Join-Path $sourceRoot 'Dotnetdetou
         $problems.Add("Duplicated window-level styles: $($file.FullName)")
     }
 }
-if ($windowCount -ne 23) { $problems.Add("Expected 23 XAML windows; found $windowCount. Update the audit when adding a view.") }
+if ($windowCount -ne 24) { $problems.Add("Expected 24 XAML windows; found $windowCount. Update the audit when adding a view.") }
 $configDirectory = Join-Path $sourceRoot 'Dotnetdetour\Models\Config'
 $registry = [IO.File]::ReadAllText((Join-Path $configDirectory 'ConfigManager.cs'))
 if ([regex]::Matches($registry, 'new ConfigEntry\(').Count -ne 46) {

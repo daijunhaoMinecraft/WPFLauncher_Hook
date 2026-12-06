@@ -25,12 +25,13 @@
                 <TextBlock Text="账号名称" Foreground="{DynamicResource SecondaryTextBrush}" FontWeight="SemiBold" Margin="0,0,0,8"/>
                 <TextBox x:Name="NameInput" Height="36" Margin="0,0,0,20"/>
                 <TextBlock Text="账号类型" Foreground="{DynamicResource SecondaryTextBrush}" FontWeight="SemiBold" Margin="0,0,0,8"/>
-                <StackPanel Orientation="Horizontal" Margin="0,0,0,20">
-                    <RadioButton x:Name="RbCookie" Content="Cookie" Margin="0,0,20,0" Checked="OnTypeChanged" IsChecked="True"/>
-                    <RadioButton x:Name="Rb4399" Content="4399" Margin="0,0,20,0" Checked="OnTypeChanged"/>
-                    <RadioButton x:Name="RbPhone" Content="手机号" Margin="0,0,20,0" Checked="OnTypeChanged"/>
-                    <RadioButton x:Name="RbEmail" Content="网易邮箱" Checked="OnTypeChanged"/>
-                </StackPanel>
+                <WrapPanel Margin="0,0,0,20">
+                    <RadioButton x:Name="RbCookie" Content="Cookie" Margin="0,0,20,8" Checked="OnTypeChanged" IsChecked="True"/>
+                    <RadioButton x:Name="Rb4399" Content="4399" Margin="0,0,20,8" Checked="OnTypeChanged"/>
+                    <RadioButton x:Name="RbPhone" Content="手机号" Margin="0,0,20,8" Checked="OnTypeChanged"/>
+                    <RadioButton x:Name="RbEmail" Content="网易邮箱" Margin="0,0,20,8" Checked="OnTypeChanged"/>
+                    <RadioButton x:Name="RbQr" Content="扫码登录" Margin="0,0,0,8" Checked="OnTypeChanged"/>
+                </WrapPanel>
                 <Border Background="White" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,0,20">
                     <Grid>
                         <StackPanel x:Name="PanelCookie" Visibility="Visible">
@@ -55,6 +56,13 @@
                         <StackPanel x:Name="PanelPhone" Visibility="Collapsed">
                             <TextBlock Text="手机号:" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,0,0,8"/>
                             <TextBox x:Name="PhoneInput" Height="36"/>
+                        </StackPanel>
+                        <StackPanel x:Name="PanelQr" Visibility="Collapsed">
+                            <TextBlock Text="使用网易大神 App 扫描二维码并确认，扫码成功后保存即可。"
+                                       TextWrapping="Wrap" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,0,0,12"/>
+                            <Button Content="开始扫码登录" Width="130" HorizontalAlignment="Left" Click="OnQrLoginClick"/>
+                            <TextBlock x:Name="QrStatusText" TextWrapping="Wrap" Margin="0,12,0,0"
+                                       Foreground="{DynamicResource SecondaryTextBrush}"/>
                         </StackPanel>
                     </Grid>
                 </Border>

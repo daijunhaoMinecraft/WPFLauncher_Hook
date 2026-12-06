@@ -1,7 +1,7 @@
 <Window x:Class="Mcl.Core.Dotnetdetour.UI.Forms.ManualLoginWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="临时登录" Height="420" Width="400"
+        Title="临时登录" Height="460" Width="400"
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource WindowBackgroundBrush}" FontFamily="{DynamicResource UiFont}"
         Foreground="{DynamicResource TextBrush}"
@@ -32,6 +32,7 @@
                     <ComboBoxItem Content="4399 账号密码"/>
                     <ComboBoxItem Content="手机号验证码"/>
                     <ComboBoxItem Content="网易邮箱密码"/>
+                    <ComboBoxItem Content="网易大神扫码登录"/>
                 </ComboBox>
 
                 <Label x:Name="Label1" Content="数据:" Padding="0,0,0,4"/>
@@ -47,12 +48,20 @@
                     <TextBox x:Name="Input2Visible" Height="34" Margin="0,0,10,0" Visibility="Collapsed"/>
                     <CheckBox x:Name="ShowPassCheck" Content="显示" Grid.Column="1" VerticalAlignment="Center" Checked="OnShowPassChanged" Unchecked="OnShowPassChanged"/>
                 </Grid>
+
+                <StackPanel x:Name="QrPanel" Visibility="Collapsed">
+                    <TextBlock Text="使用网易大神 App 扫描二维码并确认，二维码两分钟内有效。"
+                               TextWrapping="Wrap" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,0,0,12"/>
+                    <Button Content="开始扫码登录" Width="130" HorizontalAlignment="Left" Click="OnQrLoginClick"/>
+                    <TextBlock x:Name="QrStatusText" TextWrapping="Wrap" Margin="0,12,0,0"
+                               Foreground="{DynamicResource SecondaryTextBrush}"/>
+                </StackPanel>
             </StackPanel>
         </Border>
 
         <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right">
             <Button Content="取消" Width="80" Margin="0,0,12,0" Click="OnCancelClick"/>
-            <Button Content="登录" Width="100" Style="{StaticResource PrimaryButton}" Click="OnLoginClick"/>
+            <Button x:Name="LoginButton" Content="登录" Width="100" Style="{StaticResource PrimaryButton}" Click="OnLoginClick"/>
         </StackPanel>
     </Grid>
 </Window>

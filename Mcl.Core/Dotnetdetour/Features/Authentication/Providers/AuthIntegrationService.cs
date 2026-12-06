@@ -141,6 +141,7 @@ public static class AuthIntegrationService
             return acc.Type switch
             {
                 AccountType.Cookie => SauthParser.ExtractFromCookie(acc.CookieData) ?? acc.CookieData,
+                AccountType.QrCode => SauthParser.ExtractFromCookie(acc.CookieData) ?? acc.CookieData,
                 AccountType.Phone => SauthParser.ExtractFromPhoneAccount(acc),
                 AccountType.Email => MpayLogin.EmailLoginFlow(acc.Username, acc.Password),
                 AccountType._4399 => Parse4399Account(acc),

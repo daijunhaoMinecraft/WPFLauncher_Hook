@@ -33,6 +33,7 @@ namespace Mcl.Core.Dotnetdetour.UI.Forms
                 DetailContentText.Text = acc.Type switch 
                 {
                     AccountType.Cookie => "类型: Cookie 数据",
+                    AccountType.QrCode => string.IsNullOrEmpty(acc.Username) ? "类型: 网易大神扫码登录" : $"扫码账号: {acc.Username}",
                     AccountType.Phone => $"手机号: {acc.PhoneNumber}",
                     AccountType.Email => $"邮箱账号: {acc.Username}",
                     _ => $"账号: {acc.Username}"

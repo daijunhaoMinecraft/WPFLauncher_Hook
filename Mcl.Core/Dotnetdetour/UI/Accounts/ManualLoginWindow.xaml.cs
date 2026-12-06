@@ -11,16 +11,34 @@ namespace Mcl.Core.Dotnetdetour.UI.Forms
         public ManualLoginWindow()
         {
             InitializeComponent();
+            // 初始选中项的 SelectionChanged 可能早于控件创建，这里再同步一次默认状态。
+            OnTypeChanged(null, null);
         }
 
         private void OnTypeChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
         {
-            if (Input1 == null) return;
+            // ComboBox 的初始选中项在 XAML 解析时就会触发本事件，
+            // 此时后面创建的控件仍为 null；LoginButton 最后创建，可作为就绪标志。
+            if (LoginButton == null || Input1 == null) return;
             Input1.Text = "";
             Input2Pass.Password = "";
             Input2Visible.Text = "";
 
             int idx = TypeCombo.SelectedIndex;
+            bool qrMode = idx == 4;
+
+            QrPanel.Visibility = qrMode ? Visibility.Visible : Visibility.Collapsed;
+            LoginButton.Visibility = qrMode ? Visibility.Collapsed : Visibility.Visible;
+            Label1.Visibility = Input1.Visibility = qrMode ? Visibility.Collapsed : Visibility.Visible;
+            Label2.Visibility = qrMode ? Visibility.Collapsed : Visibility.Visible;
+            Input2Container.Visibility = qrMode ? Visibility.Collapsed : Visibility.Visible;
+
+            if (qrMode)
+            {
+                QrStatusText.Text = string.Empty;
+                return;
+            }
+
             if (idx == 0) // Cookie
             {
                 Label1.Content = "Cookie 数据:";
@@ -57,9 +75,16 @@ namespace Mcl.Core.Dotnetdetour.UI.Forms
 
         private void OnLoginClick(object sender, RoutedEventArgs e)
         {
-            GeneratedAccount = new AccountInfo { Name = "临时手动账号" };
             int idx = TypeCombo.SelectedIndex;
-            
+            if (idx == 4)
+            {
+                // 扫码模式的“登录”按钮被隐藏，这里只兜底键盘回车。
+                OnQrLoginClick(sender, e);
+                return;
+            }
+
+            GeneratedAccount = new AccountInfo { Name = "临时手动账号" };
+
             if (ShowPassCheck.IsChecked == true) Input2Pass.Password = Input2Visible.Text;
 
             if (idx == 0)
@@ -87,6 +112,28 @@ namespace Mcl.Core.Dotnetdetour.UI.Forms
                 GeneratedAccount.PhoneNumber = Input1.Text;
             }
 
+            DialogResult = true;
+        }
+
+        private void OnQrLoginClick(object sender, RoutedEventArgs e)
+        {
+            var dialog = new QrLoginWindow { Owner = this };
+            if (dialog.ShowDialog() != true || string.IsNullOrWhiteSpace(dialog.SauthJson))
+            {
+                QrStatusText.Text = "已取消扫码登录，可重新尝试。";
+                return;
+            }
+
+            var displayName = string.IsNullOrWhiteSpace(dialog.DisplayName) ? null : dialog.DisplayName.Trim();
+            GeneratedAccount = new AccountInfo
+            {
+                Name = displayName ?? "扫码登录账号",
+                Type = AccountType.QrCode,
+                CookieData = dialog.SauthJson,
+                Username = displayName,
+                Notes = "网易大神扫码登录（一次性）"
+            };
+            QrStatusText.Text = displayName == null ? "扫码登录成功。" : "已扫码登录：" + displayName;
             DialogResult = true;
         }
 
