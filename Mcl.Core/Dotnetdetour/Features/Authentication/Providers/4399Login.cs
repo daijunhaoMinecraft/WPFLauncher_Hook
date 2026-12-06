@@ -5,7 +5,6 @@ using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
-using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -14,6 +13,7 @@ using System.Threading.Tasks;
 using System.Web;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using Mcl.Core.Dotnetdetour.Features.Authentication.Captcha;
 using Mcl.Core.Dotnetdetour.Models.Config;
 using Mcl.Core.Dotnetdetour.UI.Forms;
 using Mcl.Core.Dotnetdetour.Utilities.Network;
@@ -29,26 +29,24 @@ internal class _4399
     private const string RedirectUri = "https://m.4399api.com/openapi/oauth-callback.html?gamekey=44770&game_key=115716";
     private const string SdkVersion = "3.18.0.682";
 
-    public static int OcrMaxAttempts { get; set; } = 5;
-
-    [DllImport("ocr.dll")]
-    private static extern string ocr4399(string imageBase64);
+    /// <summary>How many times a refreshed captcha is solved automatically before asking the user.</summary>
+    public static int AutoSolveMaxAttempts { get; set; } = 5;
 
     public static async Task<LoginResult> LoginAsync(string username, string password)
     {
-        int ocrAttemptCount = 0;
+        int autoSolveAttemptCount = 0;
 
         while (true)
         {
             try
             {
                 var captchaId = Guid.NewGuid().ToString("N").ToUpper();
-                var captchaResult = await GetAndSolveCaptchaAsync(captchaId, ocrAttemptCount);
+                var captchaResult = await GetAndSolveCaptchaAsync(captchaId, autoSolveAttemptCount);
                 
                 if (captchaResult == null || string.IsNullOrEmpty(captchaResult.Text))
                     return LoginResult.Fail("验证码输入取消");
 
-                if (captchaResult.UsedOcr) ocrAttemptCount++;
+                if (captchaResult.UsedAutoSolver) autoSolveAttemptCount++;
 
                 var oauthParams = await ParamsAsync();
                 if (oauthParams == null || string.IsNullOrEmpty(oauthParams.OauthUrl))
@@ -186,32 +184,37 @@ internal class _4399
         }
     }
 
-    private static Task<CaptchaSolveResult> GetAndSolveCaptchaAsync(string initialCaptchaId, int ocrAttemptCount)
+    private static async Task<CaptchaSolveResult> GetAndSolveCaptchaAsync(string initialCaptchaId, int autoSolveAttemptCount)
     {
         var base64 = DownloadCaptchaImageSync(initialCaptchaId);
-        if (string.IsNullOrEmpty(base64)) return Task.FromResult<CaptchaSolveResult>(null);
+        if (string.IsNullOrEmpty(base64)) return null;
 
         string currentCaptchaId = initialCaptchaId;
-        if (ocrAttemptCount < OcrMaxAttempts)
+        if (autoSolveAttemptCount < AutoSolveMaxAttempts)
         {
             try
             {
-                var ocrText = ocr4399(base64)?.Trim();
-                if (!string.IsNullOrEmpty(ocrText))
-                    return Task.FromResult(new CaptchaSolveResult(ocrText, currentCaptchaId, true));
+                // The recognizer is CPU bound (a few milliseconds) and decodes the JPEG through WIC,
+                // so keep it off the caller's thread.
+                var solvedText = await Task.Run(() => CaptchaSolver.SolveBase64(base64));
+                if (!string.IsNullOrEmpty(solvedText))
+                    return new CaptchaSolveResult(solvedText, currentCaptchaId, true);
             }
-            catch { /* Ignore OCR fail */ }
+            catch (Exception ex)
+            {
+                PluginLog.Debug("Auth", $"[4399] Captcha auto solve failed: {ex.Message}");
+            }
         }
 
-        // 使用重构后的 Captcha UI
-        string manualText = CaptchaHelper.GetOcrWithRefresh(base64, () =>
+        // 自动识别失败时退回到手动输入窗口
+        string manualText = CaptchaHelper.PromptForCode(base64, () =>
         {
             currentCaptchaId = Guid.NewGuid().ToString("N").ToUpper();
             return DownloadCaptchaImageSync(currentCaptchaId);
         });
 
-        if (string.IsNullOrEmpty(manualText)) return Task.FromResult<CaptchaSolveResult>(null);
-        return Task.FromResult(new CaptchaSolveResult(manualText, currentCaptchaId, false));
+        if (string.IsNullOrEmpty(manualText)) return null;
+        return new CaptchaSolveResult(manualText, currentCaptchaId, false);
     }
 
     private static string DownloadCaptchaImageSync(string captchaId)
@@ -379,8 +382,8 @@ internal class _4399
     {
         public string Text { get; }
         public string CaptchaId { get; }
-        public bool UsedOcr { get; }
-        public CaptchaSolveResult(string text, string id, bool ocr) { Text = text; CaptchaId = id; UsedOcr = ocr; }
+        public bool UsedAutoSolver { get; }
+        public CaptchaSolveResult(string text, string id, bool autoSolved) { Text = text; CaptchaId = id; UsedAutoSolver = autoSolved; }
     }
 
     private class OAuthParams

@@ -10,6 +10,7 @@ using System.Threading.Tasks;
 using Mcl.Core.Dotnetdetour.Models.Config;
 using Mcl.Core.Dotnetdetour.Models.Entities;
 using Mcl.Core.Dotnetdetour.Models.Globals;
+using Mcl.Core.Dotnetdetour.Utilities.Native;
 using WebSocketSharp;
 using WPFLauncher.Common;
 using WPFLauncher.Manager;
@@ -34,12 +35,34 @@ public class WintunRouterService
     public void Start(string virtualIp)
     {
         if (!WpfConfig.EnableVirtualNetwork) return;
-        LocalVirtualIp = virtualIp;
+
+        // wintun.dll is embedded in Mcl.Core.dll, so a plugin-only update does not need the extra
+        // file. Load the extracted copy before the first P/Invoke binds by base name.
+        if (!EmbeddedNativeLibrary.TryEnsureLoaded(WintunDll, out var nativeError))
+        {
+            PluginLog.Error("Network", $"[Router] 内嵌 {WintunDll} 加载失败: {nativeError}");
+            return;
+        }
 
         var guid = Guid.NewGuid();
         _adapter = WintunCreateAdapter("MclVirtualNic", "Wintun", ref guid);
+        if (_adapter == IntPtr.Zero)
+        {
+            PluginLog.Error("Network", $"[Router] 创建虚拟网卡失败: Win32 {Marshal.GetLastWin32Error()}");
+            return;
+        }
+
         ConfigureIp("MclVirtualNic", virtualIp, "255.255.255.0");
         _session = WintunStartSession(_adapter, 0x400000);
+        if (_session == IntPtr.Zero)
+        {
+            PluginLog.Error("Network", $"[Router] 启动 Wintun 会话失败: Win32 {Marshal.GetLastWin32Error()}");
+            WintunCloseAdapter(_adapter);
+            _adapter = IntPtr.Zero;
+            return;
+        }
+
+        LocalVirtualIp = virtualIp;
         _isRunning = true;
         if (WebRtcVar.Mode == ForwardMode.Server)
         {

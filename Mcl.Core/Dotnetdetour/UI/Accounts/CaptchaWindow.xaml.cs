@@ -1,4 +1,4 @@
-﻿using System;
+﻿﻿using System;
 using System.IO;
 using System.Windows;
 using System.Windows.Media.Imaging;
@@ -44,13 +44,13 @@ namespace Mcl.Core.Dotnetdetour.UI.Forms
         private void OnCancelClick(object sender, RoutedEventArgs e) => DialogResult = false;
     }
 
-    // 在你的主代码调用处，将原 Helper 改写为:
+    /// <summary>Opens the manual captcha input window on an STA thread and returns the entered code.</summary>
     public static class CaptchaHelper
     {
-        public static string GetOcrWithRefresh(string imageBase64, Func<string> onRefresh)
+        public static string PromptForCode(string imageBase64, Func<string> onRefresh)
         {
             string result = null;
-            // 确保使用我们在上一步编写的安全的 STA Thread 包裹方法
+            // The window must be created on an STA thread with its own dispatcher.
             ThreadHelperSTATask.Run(() => 
             {
                 var window = new CaptchaWindow(imageBase64, onRefresh);

@@ -29,14 +29,14 @@
 
 > `Build` 使用 `build-artifacts` 分支的最新构建，版本可能高于 `Release`。使用前请备份原有的 `Mcl.Core.dll`。
 
-# 可选附件
+# 内置组件
 
-以下文件位于 `build-artifacts` 分支的 `build` 目录，可按需下载并放入启动器目录。不安装附件不影响基础启动和更新功能。
+组网模式所需的 `wintun.dll` 和 4399 验证码识别所需的模板数据都已内嵌在 `Mcl.Core.dll` 中，因此发布和更新时**只需替换 `Mcl.Core.dll`**，不需要再单独下载任何附件。
 
-| 可选附件 | 功能 |
-| :--- | :--- |
-| [wintun.dll](https://github.com/daijunhaoMinecraft/WPFLauncher_Hook/raw/build-artifacts/build/wintun.dll) | 用于实现组网模式功能 |
-| [ocr.dll](https://github.com/daijunhaoMinecraft/WPFLauncher_Hook/raw/build-artifacts/build/ocr.dll)、[OcrProxy.dll](https://github.com/daijunhaoMinecraft/WPFLauncher_Hook/raw/build-artifacts/build/OcrProxy.dll)、[WmCode.dll](https://github.com/daijunhaoMinecraft/WPFLauncher_Hook/raw/build-artifacts/build/WmCode.dll) | 用于验证码自动识别；三个文件必须同时安装，缺少任意一个都可能导致识别功能异常 |
+- 4399 验证码识别移植自 [4399-captcha](https://github.com/guiwow1337/4399-captcha)（MIT），纯 C# 实现，不再依赖 `ocr.dll` / `OcrProxy.dll` / `WmCode.dll`。
+- 旧版安装目录中残留的 `wintun.dll`、`ocr.dll`、`OcrProxy.dll`、`WmCode.dll` 对 Mcl.Core 已无作用。
+
+第三方组件许可见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。
 
 # 免责声明
 

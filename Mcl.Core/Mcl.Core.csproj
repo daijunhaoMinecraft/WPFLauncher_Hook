@@ -130,6 +130,12 @@
         </EmbeddedResource>
         <Content Include="Dotnetdetour\UI\WebAssets\Settings.html" />
         <EmbeddedResource Include="Resources\31.c5774a7b.chunk.js" />
+        <EmbeddedResource Include="Resources\Captcha\templates.json">
+            <LogicalName>Mcl.Core.Captcha.templates.json</LogicalName>
+        </EmbeddedResource>
+        <EmbeddedResource Include="Resources\Native\wintun.dll">
+            <LogicalName>Mcl.Core.Native.wintun.dll</LogicalName>
+        </EmbeddedResource>
     </ItemGroup>
     <ItemGroup>
         <Page Include="Dotnetdetour\**\*.xaml" />

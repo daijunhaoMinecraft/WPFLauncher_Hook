@@ -1,4 +1,4 @@
-﻿# 项目维护约定
+# 项目维护约定
 
 ## 开始前
 
@@ -67,7 +67,7 @@ gh workflow run build-mcl-core.yml --repo daijunhaoMinecraft/WPFLauncher_Hook --
 - Actions 产物提交继承触发构建的源码提交消息，并附带 `MCL-SOURCE-COMMIT: <sha>`；更新窗口应显示源码提交内容并链接到源码提交。
 - 连续提交时，`concurrency` 应取消旧运行；发布前必须再次确认 `GITHUB_SHA` 仍是当前 `origin/main`，旧运行不得覆盖新产物。
 - `main` 不再保留 `build/` 目录；生成 DLL 和经批准的可选附件只放在 `build-artifacts` 分支的 `build/`。
-- `build-artifacts/build/wintun.dll` 用于组网模式；`ocr.dll`、`OcrProxy.dll`、`WmCode.dll` 用于验证码自动识别，后三个必须同时提供。
+- 组网所需的 `wintun.dll`（`Mcl.Core/Resources/Native`）和 4399 验证码模板数据（`Mcl.Core/Resources/Captcha`）是经批准的嵌入运行时资源，编入 `Mcl.Core.dll`；发布时只替换 `build/Mcl.Core.dll`，不再单独分发 `wintun.dll`、`ocr.dll`、`OcrProxy.dll`、`WmCode.dll`。验证码模板由 `scripts/Generate-CaptchaTemplates.ps1` 从上游 `templates.h` 重新生成，不要手改 JSON。
 
 ## 改码原则
 
