@@ -1,14 +1,12 @@
 using System;
-using System.IO;
 using System.Text;
-using System.Threading.Tasks;
 using Mcl.Core.Dotnetdetour.CoreEngine.Attributes;
 using Mcl.Core.Dotnetdetour.CoreEngine.Interfaces;
 using Mcl.Core.Dotnetdetour.Models.Config;
 using Mcl.Core.Tools;
-using Microsoft.VisualBasic.Logging;
+using NeteaseNetGamePlay.Tools;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using NLog;
 
 using Mcl.Core.Dotnetdetour.Utilities.Diagnostics;
 namespace Mcl.Core.Dotnetdetour.Features.Authentication.Core;
@@ -54,11 +52,66 @@ public class RebuildX19Crypto : IMethodHook
     [HookMethod(ClassName, "d", "ParseResponseLogin")]
     public static string ParseResponseLoginHook(byte[] encryptBody, out string key)
     {
-        var result = ParseResponseLogin(encryptBody, out key);
+        // var result = ParseResponseLogin(encryptBody, out key);
+        var decrypted = HttpDecrypt(encryptBody, out key);
+        var result = ProtectEntityToken(decrypted);
         if (WpfConfig.EnableVerboseLogging && WpfConfig.LogSensitiveAccountDetails)
             PluginLog.Debug("Auth", 
                 $"ParseResponseLogin: EncryptBodyCount: {encryptBody.Length}, DecryptBody: {result}, EncryptKey: {key}");
         return result;
+    }
+
+    /// <summary>
+    ///     Replaces <c>entity.token</c> with the launcher's protected token form before the login JSON
+    ///     leaves this hook. Everything that reads the response afterwards therefore only sees the
+    ///     protected value: a random prefix and suffix around the token, AES-CBC encrypted and hex encoded.
+    /// </summary>
+    private static string ProtectEntityToken(string json)
+    {
+        if (string.IsNullOrEmpty(json)) return json;
+
+        JObject document;
+        try
+        {
+            document = JObject.Parse(json);
+        }
+        catch (JsonException)
+        {
+            PluginLog.Debug("Auth", "ParseResponseLogin: the decrypted body is not a JSON object, the token stays as it is.");
+            return json;
+        }
+
+        var entity = document["entity"] as JObject;
+        var token = entity?["token"];
+        if (token == null || token.Type != JTokenType.String)
+        {
+            PluginLog.Debug("Auth", "ParseResponseLogin: the login response carries no entity token.");
+            return json;
+        }
+
+        var plainToken = token.Value<string>();
+        if (string.IsNullOrEmpty(plainToken))
+        {
+            PluginLog.Debug("Auth", "ParseResponseLogin: the login response carries an empty entity token.");
+            return json;
+        }
+
+        string protectedToken;
+        try
+        {
+            protectedToken = NeteaseCryptoHelper.EncryptToken(plainToken);
+        }
+        catch (Exception exception)
+        {
+            // Keep the login flow alive: the host accepts the plain token as before, only protection is lost.
+            PluginLog.Error("Auth", exception,
+                "ParseResponseLogin: protecting the entity token failed, the plain token is returned.");
+            return json;
+        }
+
+        entity["token"] = protectedToken;
+        PluginLog.Debug("Auth", $"ParseResponseLogin: entity token protected ({plainToken.Length} chars).");
+        return document.ToString(Formatting.None);
     }
 
     [HookMethod(ClassName, "e")]
@@ -82,75 +135,60 @@ public class RebuildX19Crypto : IMethodHook
     }
 
     [OriginalMethod]
-    public static int UnzipModJsonOriginal(string path) => 0;
-
-    [OriginalMethod]
-    public static void GetItemInfo(string itemId, bool unk)
+    public static void GetItemInfoOriginal(string itemId, bool unk)
     {
-        
     }
-    
-    [HookMethod(ClassName, "k")]
+
+    [HookMethod(ClassName, "k", nameof(GetItemInfoOriginal))]
     public static void GetItemInfoHook(string itemId, bool unk)
     {
         PluginLog.Info("Unzip", $"GetItemInfo, itemId: {itemId}, unkBool: {unk}");
-        GetItemInfo(itemId, unk);
+        if (ModUnpackService.EnsureItemKey(itemId)) return;
+
+        // The native resolver stays reachable: it can still own items this plugin cannot resolve,
+        // and UnzipModJson only falls back to it for those items.
+        ModUnpackService.MarkNativeFallback(itemId);
+        PluginLog.Debug("Unzip", $"GetItemInfo: falling back to the native resolver, item={itemId}");
+        try
+        {
+            GetItemInfoOriginal(itemId, unk);
+        }
+        catch (Exception ex)
+        {
+            PluginLog.Warn("Unzip", $"GetItemInfo native fallback failed: {ex.GetType().Name}: {ex.Message}");
+        }
     }
-    
-    [HookMethod(ClassName, "l")]
+
+    [OriginalMethod]
+    public static int UnzipModJsonOriginal(string path) => 0;
+
+    [HookMethod(ClassName, "l", nameof(UnzipModJsonOriginal))]
     public static int UnzipModJson(string path)
     {
         PluginLog.Info("Unzip", $"UnzipMod: {path}");
-    
-        // try
-        // {
-        //     if (!string.IsNullOrEmpty(path))
-        //     {
-        //         string[] suffixes = { ".mczip", ".mergedmcs" };
-        //         string newPath = null;
-        //
-        //         foreach (var suffix in suffixes)
-        //         {
-        //             if (path.EndsWith(suffix, StringComparison.OrdinalIgnoreCase))
-        //             {
-        //                 newPath = path.Substring(0, path.Length - suffix.Length);
-        //                 break;
-        //             }
-        //         }
-        //
-        //         if (newPath != null && !string.Equals(path, newPath, StringComparison.OrdinalIgnoreCase))
-        //         {
-        //             if (!File.Exists(path))
-        //             {
-        //                 PluginLog.Info("Unzip", $"文件不存在，跳过重命名: {path}");
-        //             }
-        //             else
-        //             {
-        //                 string dir = Path.GetDirectoryName(newPath);
-        //                 if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
-        //                 {
-        //                     Directory.CreateDirectory(dir);
-        //                 }
-        //
-        //                 if (File.Exists(newPath))
-        //                 {
-        //                     PluginLog.Info("Unzip", $"目标已存在，删除源文件: {path} -> {newPath}");
-        //                     File.Delete(path);
-        //                 }
-        //                 else
-        //                 {
-        //                     File.Move(path, newPath);
-        //                     PluginLog.Info("Unzip", $"重命名: {path} -> {newPath}");
-        //                 }
-        //             }
-        //         }
-        //     }
-        // }
-        // catch (Exception ex)
-        // {
-        //     PluginLog.Info("Unzip", $"去除后缀/重命名失败: {path}, {ex}");
-        // }
-        // return 0;
-        return UnzipModJsonOriginal(path);
+
+        try
+        {
+            if (ModUnpackService.TryUnpack(path)) return 0;
+        }
+        catch (Exception ex)
+        {
+            PluginLog.Warn("Unzip", $"UnzipMod failed: {ex.GetType().Name}: {ex.Message}, path={path}");
+        }
+
+        // Never hand the archive back when the native resolver never saw this item: it has no key.
+        if (!ModUnpackService.CanFallBackToNative(path)) return 1;
+
+        PluginLog.Debug("Unzip", $"UnzipMod: falling back to the native unpacker, path={path}");
+        try
+        {
+            return UnzipModJsonOriginal(path);
+        }
+        catch (Exception ex)
+        {
+            PluginLog.Error("Unzip",
+                $"UnzipMod native fallback failed: {ex.GetType().Name}: {ex.Message}, path={path}");
+            return 1;
+        }
     }
 }

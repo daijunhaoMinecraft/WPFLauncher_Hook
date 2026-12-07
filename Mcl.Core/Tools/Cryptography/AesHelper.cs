@@ -92,6 +92,40 @@ public class AesHelper
         }
     }
 
+    /// <summary>
+    ///     Inverse of <see cref="AesCfbDecrypt" />. The host's CFB frames keep the plaintext length, so callers
+    ///     pad the plaintext to whole blocks and cut the ciphertext back to the original length.
+    /// </summary>
+    public static byte[] AesCfbEncrypt(byte[] key, byte[] data, byte[] iv)
+    {
+        try
+        {
+            using (var aes = Aes.Create())
+            {
+                aes.Key = key;
+                aes.IV = iv;
+                aes.Mode = CipherMode.CFB;
+                aes.Padding = PaddingMode.Zeros;
+                using (var input = new MemoryStream(data))
+                using (var transform = aes.CreateEncryptor())
+                using (var stream = new CryptoStream(input, transform, CryptoStreamMode.Read))
+                using (var output = new MemoryStream())
+                {
+                    stream.CopyTo(output);
+                    return output.ToArray();
+                }
+            }
+        }
+        catch (CryptographicException)
+        {
+            return null;
+        }
+        catch (ArgumentException)
+        {
+            return null;
+        }
+    }
+
     internal static byte[] Transform(byte[] key, byte[] data, byte[] iv, CipherMode mode, PaddingMode padding,
         bool encrypt)
     {

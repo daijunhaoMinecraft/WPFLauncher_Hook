@@ -16,6 +16,24 @@ public class X19Crypt
         "WeiW7qU766Q1YQZI"
     };
 
+    /// <summary>
+    ///     Per-request material of the Bedrock mod (mczip) content key. The server folds it together
+    ///     with the account id and the request device id, so the same device id must reach both calls.
+    /// </summary>
+    private const string ModKeySalt = "TG8hVJD3Lt1r86Cv";
+
+    private const int ModContentHeaderLength = 64;
+
+    private const int ModContentUuidOffset = 4;
+
+    private const int ModContentUuidLength = 36;
+
+    /// <summary>
+    ///     First four bytes of an encrypted Bedrock mod content file. The host uses this marker to tell an
+    ///     encrypted archive from a plain ZIP before it calls the unpacker.
+    /// </summary>
+    private static readonly byte[] ModContentHeaderMagic = { 0x90, 0x1D, 0x30, 0x01 };
+
     public static string Token { get; set; } = string.Empty;
     public static string UserId { get; set; } = string.Empty;
 
@@ -99,5 +117,89 @@ public class X19Crypt
             transformed[index] =
                 (byte)(((bytes[index] << 6) | (bytes[(index + 1) % bytes.Length] >> 2)) ^ bytes[index]);
         return Convert.ToBase64String(transformed).Substring(0, 16).Replace("+", "m").Replace("/", "o") + "1";
+    }
+
+    /// <summary>
+    ///     Derives the AES key of one Bedrock mod item from the JWT <c>contentKey</c> that the item key
+    ///     list returns. The server XORs the base64 key with the per-request material, folded over the
+    ///     first sixteen bytes and applied from the last byte backwards.
+    /// </summary>
+    public static string CreateModContentKey(string deviceId, string contentKey, string userId)
+    {
+        if (string.IsNullOrEmpty(deviceId)) throw new ArgumentNullException(nameof(deviceId));
+        if (string.IsNullOrEmpty(contentKey)) throw new ArgumentNullException(nameof(contentKey));
+
+        var key = Convert.FromBase64String(contentKey);
+        if (key.Length < 16)
+            throw new FormatException("The mod content key must decode to at least 16 bytes.");
+
+        var material = Encoding.UTF8.GetBytes(ModKeySalt + (userId ?? string.Empty) + deviceId);
+        for (var index = material.Length - 1; index >= 0; index--) key[index % 16] ^= material[index];
+        return Encoding.ASCII.GetString(key);
+    }
+
+    /// <summary>
+    ///     True when the buffer carries the encrypted mod content header. The host checks the same marker to
+    ///     route a file to the decrypting unpacker instead of the plain ZIP extractor.
+    /// </summary>
+    public static bool IsModContent(byte[] data)
+    {
+        if (data == null || data.Length <= ModContentHeaderLength) return false;
+        for (var index = 0; index < ModContentHeaderMagic.Length; index++)
+            if (data[index] != ModContentHeaderMagic[index])
+                return false;
+        return true;
+    }
+
+    /// <summary>
+    ///     Decrypts one <c>.mczip</c> payload. Returns <c>null</c> when the archive header carries another
+    ///     content uuid, which is how an unencrypted archive is recognised.
+    /// </summary>
+    public static byte[] DecryptModContent(byte[] data, byte[] key, string contentUuid)
+    {
+        if (data == null) throw new ArgumentNullException(nameof(data));
+        if (key == null) throw new ArgumentNullException(nameof(key));
+        if (string.IsNullOrEmpty(contentUuid) || contentUuid.Length != ModContentUuidLength) return null;
+        if (data.Length <= ModContentHeaderLength) return null;
+
+        var header = Encoding.ASCII.GetString(data, ModContentUuidOffset, ModContentUuidLength);
+        if (!string.Equals(header, contentUuid, StringComparison.Ordinal)) return null;
+
+        var payloadLength = data.Length - ModContentHeaderLength;
+        // .NET AES-CFB decryption expects whole blocks; the tail is truncated to the original length.
+        var padded = new byte[Math.Max(16, (payloadLength + 15) / 16 * 16)];
+        Buffer.BlockCopy(data, ModContentHeaderLength, padded, 0, payloadLength);
+
+        var decrypted = AesHelper.AesCfbDecrypt(key, padded, key);
+        if (decrypted == null) return null;
+
+        var payload = new byte[payloadLength];
+        Buffer.BlockCopy(decrypted, 0, payload, 0, payloadLength);
+        return payload;
+    }
+
+    /// <summary>
+    ///     Wraps one unpacked file into the same container that <see cref="DecryptModContent" /> reads, so the
+    ///     extracted resources stay encrypted at rest instead of being stored as plain files.
+    /// </summary>
+    public static byte[] EncryptModContent(byte[] content, byte[] key, string contentUuid)
+    {
+        if (content == null) throw new ArgumentNullException(nameof(content));
+        if (key == null) throw new ArgumentNullException(nameof(key));
+        if (string.IsNullOrEmpty(contentUuid) || contentUuid.Length != ModContentUuidLength) return null;
+
+        // CFB keeps the plaintext length, so the tail of the encrypted whole blocks is dropped again.
+        var padded = new byte[Math.Max(16, (content.Length + 15) / 16 * 16)];
+        Buffer.BlockCopy(content, 0, padded, 0, content.Length);
+
+        var encrypted = AesHelper.AesCfbEncrypt(key, padded, key);
+        if (encrypted == null) return null;
+
+        var container = new byte[ModContentHeaderLength + content.Length];
+        Buffer.BlockCopy(ModContentHeaderMagic, 0, container, 0, ModContentHeaderMagic.Length);
+        var uuid = Encoding.ASCII.GetBytes(contentUuid);
+        Buffer.BlockCopy(uuid, 0, container, ModContentUuidOffset, ModContentUuidLength);
+        Buffer.BlockCopy(encrypted, 0, container, ModContentHeaderLength, content.Length);
+        return container;
     }
 }

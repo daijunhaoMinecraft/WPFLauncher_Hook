@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Text;
+using System.Threading;
 using Mcl.Core.Dotnetdetour;
 using Mcl.Core.Dotnetdetour.Models.Config;
 using Mcl.Core.Tools;
@@ -41,15 +42,20 @@ public class X19Http
 
     public static string Post(string path, string body, string baseUrl = "",
         RequestType requestType = RequestType.Common)
+        => Post(path, body, baseUrl, requestType, 0);
+
+    /// <param name="timeoutMilliseconds">Zero keeps the client wide timeout; positive values bound one request.</param>
+    public static string Post(string path, string body, string baseUrl, RequestType requestType,
+        int timeoutMilliseconds)
     {
         var uri = BuildUri(path, body, baseUrl);
-        return ExecuteRequest(uri, path, body, requestType, isGet: false);
+        return ExecuteRequest(uri, path, body, requestType, false, timeoutMilliseconds);
     }
 
     public static string Get(string path, string baseUrl = "", RequestType requestType = RequestType.Common)
     {
         var uri = BuildUri(path, "", baseUrl);
-        return ExecuteRequest(uri, path, "", requestType, isGet: true);
+        return ExecuteRequest(uri, path, "", requestType, true, 0);
     }
 
     private static Uri BuildUri(string path, string body, string baseUrl)
@@ -67,7 +73,7 @@ public class X19Http
     }
 
     private static string ExecuteRequest(Uri uri, string path, string body,
-        RequestType requestType, bool isGet)
+        RequestType requestType, bool isGet, int timeoutMilliseconds)
     {
         var request = new HttpRequestMessage(isGet ? HttpMethod.Get : HttpMethod.Post, uri);
         request.Headers.Clear();
@@ -85,15 +91,20 @@ public class X19Http
             request.Content = new ByteArrayContent(encrypted);
         }
 
-        var response = Client.SendAsync(request).Result;
-
-        if (requestType == RequestType.Encrypt)
+        using (var cancellation = timeoutMilliseconds > 0
+                   ? new CancellationTokenSource(timeoutMilliseconds)
+                   : null)
         {
-            var encryptedBytes = response.Content.ReadAsByteArrayAsync().Result;
-            return X19Crypt.DecryptX19Body(encryptedBytes);
-        }
+            var response = Client.SendAsync(request, cancellation?.Token ?? CancellationToken.None).Result;
 
-        return response.Content.ReadAsStringAsync().Result;
+            if (requestType == RequestType.Encrypt)
+            {
+                var encryptedBytes = response.Content.ReadAsByteArrayAsync().Result;
+                return X19Crypt.DecryptX19Body(encryptedBytes);
+            }
+
+            return response.Content.ReadAsStringAsync().Result;
+        }
     }
 
     public static JObject GetPlayerInfo(string uid)
