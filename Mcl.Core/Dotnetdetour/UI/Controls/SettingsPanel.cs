@@ -11,6 +11,7 @@ using Mcl.Core.Dotnetdetour.Models.Config;
 using Mcl.Core.Dotnetdetour.Services.Bedrock;
 using Mcl.Core.Dotnetdetour.Services.Mods;
 using Mcl.Core.Dotnetdetour.UI.Themes;
+using Mcl.Core.Dotnetdetour.Utilities.Diagnostics;
 using Mcl.Core.Updater;
 
 namespace Mcl.Core.Dotnetdetour.UI.Controls;
@@ -18,6 +19,8 @@ namespace Mcl.Core.Dotnetdetour.UI.Controls;
 /// <summary>The startup dialog and injected host tab share this editor and its validation path.</summary>
 public sealed class SettingsPanel : UserControl
 {
+    private const string AccountSectionTitle = "账号";
+
     private readonly Dictionary<ConfigEntry, FrameworkElement> _editors =
         new Dictionary<ConfigEntry, FrameworkElement>();
 
@@ -34,13 +37,15 @@ public sealed class SettingsPanel : UserControl
     private readonly Action<ProcessStartInfo> _startFolderProcess;
     private readonly Func<string, bool> _confirmClearPackcache;
 
-    public SettingsPanel(Action onSaved = null, Func<ConfigEntry, string, string> selectFolder = null)
-        : this(onSaved, selectFolder, StartFolderProcess, null)
+    public SettingsPanel(Action onSaved = null, Func<ConfigEntry, string, string> selectFolder = null,
+        bool hostAccountSwitching = false)
+        : this(onSaved, selectFolder, StartFolderProcess, null, hostAccountSwitching)
     {
     }
 
     internal SettingsPanel(Action onSaved, Func<ConfigEntry, string, string> selectFolder,
-        Action<ProcessStartInfo> startFolderProcess, Func<string, bool> confirmClearPackcache = null)
+        Action<ProcessStartInfo> startFolderProcess, Func<string, bool> confirmClearPackcache = null,
+        bool hostAccountSwitching = false)
     {
         _onSaved = onSaved;
         _selectFolder = selectFolder ?? SelectFolder;
@@ -84,6 +89,7 @@ public sealed class SettingsPanel : UserControl
         _navigation.Items.Add("全部设置");
         foreach (var category in ConfigManager.Registry.Select(entry => entry.Category).Distinct())
             _navigation.Items.Add(category);
+        if (hostAccountSwitching) _navigation.Items.Add(AccountSectionTitle);
         _navigation.Items.Add("更新");
         body.Children.Add(_navigation);
 
@@ -105,6 +111,28 @@ public sealed class SettingsPanel : UserControl
                 var card = CreateSettingCard(entry);
                 content.Children.Add(card);
                 _rows[entry] = card;
+            }
+        }
+
+        if (hostAccountSwitching)
+        {
+            // AccountSectionTitle 不是配置分类：内容由 AccountSwitchPanel 自己维护，保存按钮不提交账号。
+            var accounts = CreateSection(AccountSectionTitle, out var accountContent);
+            _sections[AccountSectionTitle] = accounts;
+            stack.Children.Add(accounts);
+            try
+            {
+                accountContent.Children.Add(new AccountSwitchPanel());
+            }
+            catch (Exception exception)
+            {
+                // 账号卡片失败不能连带整个设置页无法注入；把它降级成一条错误说明。
+                PluginLog.Error("UI", exception, "无法创建账号切换卡片。");
+                accountContent.Children.Add(new TextBlock
+                {
+                    Text = "账号切换不可用：" + exception.GetBaseException().Message,
+                    TextWrapping = TextWrapping.Wrap, Style = (Style)FindResource("SecondaryText")
+                });
             }
         }
 
@@ -439,8 +467,9 @@ public sealed class SettingsPanel : UserControl
 
         foreach (var section in _sections)
         {
-            var visible = section.Key == "更新"
-                ? (!searching && (category == "全部设置" || category == "更新")) || (searching && "更新".Contains(query))
+            var visible = section.Key == "更新" || section.Key == AccountSectionTitle
+                ? (!searching && (category == "全部设置" || category == section.Key))
+                  || (searching && section.Key.Contains(query))
                 : _rows.Any(pair => pair.Key.Category == section.Key && pair.Value.Visibility == Visibility.Visible);
             section.Value.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
         }

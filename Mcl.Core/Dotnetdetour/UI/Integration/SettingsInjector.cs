@@ -68,7 +68,7 @@ public static class SettingsInjector
             Tag = TabMarker,
             Header = TabHeader,
             Style = window.TryFindResource("LeftTabItemStyle") as Style,
-            Content = new SettingsPanel(InitHook.ApplyRuntimeSettings)
+            Content = new SettingsPanel(InitHook.ApplyRuntimeSettings, null, hostAccountSwitching: true)
         };
         if (window.TryFindResource("icon29") is ImageSource icon)
             AttachPropertyHelper.SetTabItemImage(tab, icon);

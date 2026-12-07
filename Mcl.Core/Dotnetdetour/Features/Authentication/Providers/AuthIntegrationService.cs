@@ -58,6 +58,38 @@ public static class CookieValidator
             return false;
         }
     }
+
+    /// <summary>
+    /// 校验账号管理器里已经保存的凭据：既接受 {"sauth_json": "..."} 包装，也接受直接保存的 sauth JSON。
+    /// 切换账号前用它拦截损坏的本地数据；真正的服务端校验仍由启动器登录流程完成。
+    /// </summary>
+    public static bool ValidateStoredSauth(string cookieData, out string error)
+    {
+        error = "";
+        if (string.IsNullOrWhiteSpace(cookieData))
+        {
+            error = "未保存 Cookie/Sauth 数据";
+            return false;
+        }
+
+        var sauthJson = SauthParser.ExtractFromCookie(cookieData);
+        if (string.IsNullOrWhiteSpace(sauthJson))
+        {
+            error = "无法从保存的数据中提取 Sauth";
+            return false;
+        }
+
+        try
+        {
+            JObject.Parse(sauthJson);
+            return true;
+        }
+        catch (JsonReaderException)
+        {
+            error = "保存的数据不是有效的 Sauth JSON，请重新登录该账号以刷新凭据";
+            return false;
+        }
+    }
 }
 
 public static class AuthIntegrationService
