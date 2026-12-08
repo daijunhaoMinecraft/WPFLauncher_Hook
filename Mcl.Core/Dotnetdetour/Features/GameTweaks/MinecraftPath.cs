@@ -12,8 +12,9 @@ namespace Mcl.Core.Dotnetdetour.Features.GameTweaks;
 
 public class MinecraftPath : IMethodHook
 {
+    // 占位方法签名必须与 Hook 参数一致，否则引擎找不到占位方法，原方法不会被调用
     [OriginalMethod]
-    private static string ChangeMinecraftPath()
+    private static string ChangeMinecraftPath(GameVersion version)
     {
         return "";
     }
@@ -21,9 +22,12 @@ public class MinecraftPath : IMethodHook
     [HookMethod("WPFLauncher.Util.td", "c", "ChangeMinecraftPath")]
     public static string GetMinecraftPath(GameVersion version = GameVersion.NONE)
     {
-        var MinecraftPath = ChangeMinecraftPath();
-        var NowMinecraftPath = Path.Combine(new[] { td.n, "Game", ".minecraft" });
-        return NowMinecraftPath;
+        var originalMinecraftPath = ChangeMinecraftPath(version);
+        if (!WpfConfig.ForceMinecraftPath) return originalMinecraftPath;
+
+        var forcedMinecraftPath = Path.Combine(new[] { td.n, "Game", ".minecraft" });
+        PluginLog.Debug("Game", () => "强制使用 .minecraft 文件夹: " + forcedMinecraftPath);
+        return forcedMinecraftPath;
     }
 
     [HookMethod("WPFLauncher.Util.wg", "ac", null)]

@@ -54,6 +54,8 @@ public static class ConfigManager
             helpText: "将 .jar 文件放入当前工作目录下的 ModsInject 文件夹，下次启动 Java 游戏时使用。加载/保存配置不会自动打开文件夹；可点击桌面设置页的「打开注入目录」。"),
         new ConfigEntry("SkipStartJavaFileFullCheck", nameof(WpfConfig.SkipStartJavaFileFullCheck), "跳过文件完整性检查(谨慎开启)",
             "Java 版"),
+        new ConfigEntry("ForceMinecraftPath", nameof(WpfConfig.ForceMinecraftPath), "强制使用 .minecraft 文件夹", "Java 版",
+            helpText: "默认关闭：沿用启动器原方法返回的游戏目录，受下载目录、Java 游戏目录与短路径规则影响。开启后忽略原方法结果，始终使用下载目录下的 Game\\.minecraft。"),
         new ConfigEntry("EnableCustomAccountLogin", nameof(WpfConfig.EnableAlternativeAccountLogin),
             "选择使用Sauth/4399账号登录", "账号与存档"),
         new ConfigEntry("MpayUnless", nameof(WpfConfig.UseAccountManagerLogin), "不使用Mpay登录(将会调用账号管理器窗口登录)", "账号与存档"),

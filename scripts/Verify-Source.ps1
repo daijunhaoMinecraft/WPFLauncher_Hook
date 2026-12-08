@@ -36,8 +36,8 @@ foreach ($file in Get-ChildItem -LiteralPath (Join-Path $sourceRoot 'Dotnetdetou
 if ($windowCount -ne 24) { $problems.Add("Expected 24 XAML windows; found $windowCount. Update the audit when adding a view.") }
 $configDirectory = Join-Path $sourceRoot 'Dotnetdetour\Models\Config'
 $registry = [IO.File]::ReadAllText((Join-Path $configDirectory 'ConfigManager.cs'))
-if ([regex]::Matches($registry, 'new ConfigEntry\(').Count -ne 46) {
-    $problems.Add('Expected 46 registered settings. Update the audit and documentation when adding a setting.')
+if ([regex]::Matches($registry, 'new ConfigEntry\(').Count -ne 47) {
+    $problems.Add('Expected 47 registered settings. Update the audit and documentation when adding a setting.')
 }
 if (Test-Path -LiteralPath (Join-Path $configDirectory 'WpfConfig.Legacy.cs')) {
     $problems.Add('Removed legacy C# aliases must not be reintroduced; preserve JSON keys in the registry instead.')

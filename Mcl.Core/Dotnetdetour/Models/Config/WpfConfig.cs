@@ -104,6 +104,8 @@ public class WpfConfig
     // Java Settings
     public static string CustomJvmArguments = string.Empty;
     public static bool UseJavaExe = false;
+    // false 时沿用宿主 td.c 原方法返回的游戏目录；true 时忽略原方法，始终使用下载目录下的 Game\.minecraft
+    public static bool ForceMinecraftPath = false;
 
     public static Logger DefaultLogger = LogManager.GetCurrentClassLogger();
     public static List<FriendStatus> FriendStatuses = new();
