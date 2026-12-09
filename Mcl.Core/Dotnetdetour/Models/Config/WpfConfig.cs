@@ -55,6 +55,8 @@ public class WpfConfig
     public static bool OptimizeMemoryBeforeLaunch = false;
     public static bool LogSensitiveAccountDetails = false;
     public static bool ShowStartupLogo = true;
+    // Off / AllocConsole / Pipe; read again at module initialization, so changes apply on next launch.
+    public static string ConsoleMode = Mcl.Core.Dotnetdetour.Utilities.Diagnostics.ConsoleModes.AllocConsole;
 
     // 美化
     public static bool EnableChatNotifications = false;

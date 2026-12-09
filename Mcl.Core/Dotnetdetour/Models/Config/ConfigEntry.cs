@@ -1,8 +1,23 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Reflection;
 
 namespace Mcl.Core.Dotnetdetour.Models.Config;
+
+/// <summary>A selectable value of a string setting; Value is the persisted contract.</summary>
+public sealed class ConfigOption
+{
+    public ConfigOption(string value, string label)
+    {
+        Value = value;
+        Label = label;
+    }
+
+    public string Value { get; }
+    public string Label { get; }
+}
 
 /// <summary>A stable storage key mapped to a refactor-safe runtime field.</summary>
 public sealed class ConfigEntry
@@ -10,8 +25,10 @@ public sealed class ConfigEntry
     private readonly FieldInfo _field;
 
     public ConfigEntry(string key, string fieldName, string description, string category,
-        int? minimum = null, int? maximum = null, string helpText = null, string editor = null)
+        int? minimum = null, int? maximum = null, string helpText = null, string editor = null,
+        IReadOnlyList<ConfigOption> options = null)
     {
+        Options = options;
         Key = key;
         FieldName = fieldName;
         Description = description;
@@ -24,7 +41,11 @@ public sealed class ConfigEntry
                  ?? throw new ArgumentException("Unknown configuration field: " + fieldName, nameof(fieldName));
         if (FieldType != typeof(bool) && FieldType != typeof(int) && FieldType != typeof(string))
             throw new ArgumentException("Unsupported configuration field: " + fieldName, nameof(fieldName));
+        if (options != null && FieldType != typeof(string))
+            throw new ArgumentException("Options require a string field: " + fieldName, nameof(options));
     }
+
+    public IReadOnlyList<ConfigOption> Options { get; }
 
     public string Key { get; }
     public string FieldName { get; }
@@ -44,7 +65,9 @@ public sealed class ConfigEntry
         object converted;
         if (FieldType == typeof(string))
         {
-            if (!(value is string)) throw new ArgumentException(Description + "：请输入文本。");
+            if (!(value is string text)) throw new ArgumentException(Description + "：请输入文本。");
+            if (Options != null && Options.All(option => option.Value != text))
+                throw new ArgumentException(Description + "：可选值为 " + string.Join(" / ", Options.Select(o => o.Value)) + "。");
             converted = value;
         }
         else if (FieldType == typeof(bool))

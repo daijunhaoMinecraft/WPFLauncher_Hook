@@ -329,7 +329,12 @@ git clone https://github.com/daijunhaoMinecraft/WPFLauncher_Hook.git
 
 ## 补充说明
 在启动器目录下创建一些文件会禁用一些功能
- - 创建"DisableConsole"文件来禁用控制台
+ - 创建"DisableConsole"文件来禁用控制台（优先于设置中的「控制台模式」）
+
+控制台模式（设置 → 日志与诊断 → 控制台模式，配置键 `ConsoleMode`，下次启动生效）：
+ - `Off`：关闭控制台
+ - `AllocConsole`（默认）：当前使用的控制台，关闭该窗口会结束启动器
+ - `Pipe`：通道控制台，在独立命令提示符窗口中显示日志，关闭它不会结束启动器
  - 创建"ApplyConfig"文件来自动使用上次的配置
 
 # 赞助此项目

@@ -27,7 +27,11 @@ public static class LauncherLogging
                          (verbose ? " ${exception:format=tostring}" : " ${exception:format=message}");
             var configuration = new LoggingConfiguration();
             Target console;
-            if (ConsoleEnvironment.HasInteractiveOutput())
+            if (PipeConsole.IsActive)
+            {
+                console = new PipeConsoleTarget { Name = "mcl-console", Layout = layout };
+            }
+            else if (ConsoleEnvironment.HasInteractiveOutput())
             {
                 var colored = new ColoredConsoleTarget("mcl-console")
                 {
@@ -125,6 +129,23 @@ public static class LauncherLogging
             Condition = "level == LogLevel.Trace",
             ForegroundColor = ConsoleOutputColor.DarkGray
         });
+    }
+
+    /// <summary>Writes rendered lines to the channel console; a closed viewer silently drops output.</summary>
+    private sealed class PipeConsoleTarget : TargetWithLayout
+    {
+        protected override void Write(LogEventInfo logEvent) =>
+            PipeConsole.Write(Layout.Render(logEvent) + Environment.NewLine, ColorFor(logEvent.Level));
+
+        private static ConsoleColor ColorFor(LogLevel level)
+        {
+            if (level == LogLevel.Fatal) return ConsoleColor.DarkRed;
+            if (level == LogLevel.Error) return ConsoleColor.Red;
+            if (level == LogLevel.Warn) return ConsoleColor.Yellow;
+            if (level == LogLevel.Info) return ConsoleColor.Green;
+            if (level == LogLevel.Debug) return ConsoleColor.DarkCyan;
+            return ConsoleColor.DarkGray;
+        }
     }
 
     /// <summary>

@@ -97,6 +97,14 @@ public static class ConfigManager
             helpText: "需要同时开启详细日志。控制台可能输出身份凭据；写入文件的日志会过滤 sauth_json、unisdk_login_json、sead、sdkuid。仅在本机排障时临时开启，分享任何日志前仍需人工检查。"),
         new ConfigEntry("ShowStartupLogo", nameof(WpfConfig.ShowStartupLogo), "显示启动 Logo", "日志与诊断",
             helpText: "默认开启；关闭后仅隐藏启动 Logo，不影响版本、状态和错误日志。"),
+        new ConfigEntry(ConsoleModes.ConfigKey, nameof(WpfConfig.ConsoleMode), "控制台模式", "日志与诊断",
+            helpText: "下次启动生效。默认：AllocConsole 控制台，关闭该窗口会结束启动器。通道控制台：在独立命令提示符窗口显示日志，关闭它不会结束启动器，之后的日志不再显示；创建失败时退回默认控制台。启动器根目录存在 DisableConsole 文件时始终关闭。",
+            editor: "choice", options: new[]
+            {
+                new ConfigOption(ConsoleModes.Off, "关闭"),
+                new ConfigOption(ConsoleModes.AllocConsole, "默认（AllocConsole 控制台）"),
+                new ConfigOption(ConsoleModes.Pipe, "通道控制台（独立命令提示符）")
+            }),
     });
 
     public static Dictionary<string, object> GetCurrentConfigValues()
@@ -110,7 +118,8 @@ public static class ConfigManager
         {
             desc = entry.Description, type = entry.FieldType.Name, category = entry.Category,
             fieldName = entry.FieldName, help = entry.HelpText, minimum = entry.Minimum, maximum = entry.Maximum,
-            editor = entry.Editor
+            editor = entry.Editor,
+            options = entry.Options?.Select(option => new { value = option.Value, label = option.Label }).ToArray()
         });
 
     public static void Save()

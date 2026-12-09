@@ -240,6 +240,21 @@ public sealed class SettingsPanel : UserControl
             };
             Grid.SetColumn(editor, 1);
         }
+        else if (entry.Options != null)
+        {
+            var choice = new ComboBox { MinWidth = 240, VerticalAlignment = VerticalAlignment.Center };
+            var current = (string)entry.GetValue();
+            foreach (var option in entry.Options)
+            {
+                var item = new ComboBoxItem { Content = option.Label, Tag = option.Value };
+                choice.Items.Add(item);
+                if (option.Value == current) choice.SelectedItem = item;
+            }
+
+            if (choice.SelectedIndex < 0) choice.SelectedIndex = 0;
+            editor = choice;
+            Grid.SetColumn(editor, 1);
+        }
         else
         {
             editor = new TextBox
@@ -483,7 +498,9 @@ public sealed class SettingsPanel : UserControl
             var values = _editors.ToDictionary(pair => pair.Key.Key,
                 pair => pair.Value is CheckBox toggle
                     ? (object)(toggle.IsChecked == true)
-                    : ((TextBox)pair.Value).Text);
+                    : pair.Value is ComboBox choice
+                        ? (string)((ComboBoxItem)choice.SelectedItem).Tag
+                        : ((TextBox)pair.Value).Text);
             ConfigManager.Update(values);
             configurationSaved = true;
             UpdateManager.CurrentConfig.DisableLauncherUpdate = _disableLauncherUpdates.IsChecked == true;

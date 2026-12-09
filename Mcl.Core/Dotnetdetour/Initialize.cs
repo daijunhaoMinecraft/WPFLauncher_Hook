@@ -131,8 +131,16 @@ namespace System.Runtime.CompilerServices
         {
             AppDomain.CurrentDomain.ProcessExit += OnProcessExit;
 
-            if (!File.Exists("DisableConsole") && ConsoleEnvironment.TryInitialize())
+            // Console creation precedes ConfigManager.Load, so only the console mode is read early.
+            // The DisableConsole marker file remains the strongest override.
+            var consoleMode = File.Exists("DisableConsole")
+                ? ConsoleModes.Off
+                : ConsoleModes.ReadFromConfig(Path.Combine(Directory.GetCurrentDirectory(), "config.json"));
+            // A channel console that cannot start falls back to the default console.
+            if (consoleMode == ConsoleModes.Pipe && !PipeConsole.TryStart()) consoleMode = ConsoleModes.AllocConsole;
+            if (consoleMode == ConsoleModes.AllocConsole && ConsoleEnvironment.TryInitialize())
             {
+                // Only the shared AllocConsole window ends the process when closed; the channel viewer does not.
                 _consoleHandler = HandlerRoutine;
                 SetConsoleCtrlHandler(_consoleHandler, true);
             }

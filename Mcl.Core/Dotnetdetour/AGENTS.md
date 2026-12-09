@@ -31,6 +31,7 @@
 - 游戏 stdout/stderr 是独立通道，由 `ShowGameLogsInConsole` / `ShowGameLogsWindow` 控制。启动后关闭开关会停止显示，启用捕获/创建窗口可能需要下次启动。
 - 不要全局替换或过滤 `Console.Out` 以“修复日志”，否则会误伤宿主与游戏输出。
 - 启动器唯一允许的直接 Console 输出是游戏 Hook 中显式开关保护的两处输出。
+- `ConsoleMode`（Off/AllocConsole/Pipe）在模块初始化器中由 `ConsoleModes.ReadFromConfig` 提前读取，下次启动生效；`DisableConsole` 文件优先。Pipe 模式由 `PipeConsole` 通过命名管道写入独立 cmd 窗口，只接入 NLog 目标与 `ConsoleOutput`，不替换 `Console.Out`；查看窗口关闭后静默丢弃输出，不结束进程。
 - 详细日志不意味着可以输出密码、Cookie、Sauth 等凭据；敏感输出必须受独立的明确选择控制。
 
 ## 生命周期

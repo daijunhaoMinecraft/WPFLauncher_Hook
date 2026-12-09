@@ -15,6 +15,12 @@ public static class ConsoleOutput
 
     public static void Write(string message, ConsoleColor color = ConsoleColor.Gray)
     {
+        if (PipeConsole.IsActive)
+        {
+            PipeConsole.Write(message, color);
+            return;
+        }
+
         Write(message, color, Device);
     }
 
