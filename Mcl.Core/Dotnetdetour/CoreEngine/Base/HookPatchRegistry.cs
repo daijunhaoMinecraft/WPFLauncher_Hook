@@ -19,6 +19,12 @@ internal sealed class HookPatchRegistry
     private readonly Dictionary<Tuple<MethodBase, MethodBase>, State> _states =
         new Dictionary<Tuple<MethodBase, MethodBase>, State>();
 
+    internal bool IsInstalled(MethodBase target, MethodBase hook)
+    {
+        lock (_sync)
+            return _states.TryGetValue(Tuple.Create(target, hook), out var state) && state == State.Installed;
+    }
+
     internal bool InstallOnce(MethodBase target, MethodBase hook, Action install)
     {
         var key = Tuple.Create(target, hook);
