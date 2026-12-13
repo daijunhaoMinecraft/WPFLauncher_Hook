@@ -16,6 +16,7 @@ public class MethodHook
 
     private static bool installed;
     private static readonly List<DestAndOri> destAndOris = new();
+    private static readonly List<DestAndOri> pendingDetours = new();
     private static readonly object Sync = new object();
     private static readonly HookPatchRegistry Patches = new HookPatchRegistry();
 
@@ -76,6 +77,7 @@ public class MethodHook
                 }
 
                 destAndOris.Add(destAndOri);
+                pendingDetours.Add(destAndOri);
             }
         }
 
@@ -160,6 +162,7 @@ public class MethodHook
                 }
 
                 destAndOris.Add(destAndOri);
+                pendingDetours.Add(destAndOri);
             }
         }
 
@@ -169,8 +172,10 @@ public class MethodHook
 
     private static void InstallInternal(bool isInstall, Assembly[] assemblies, Func<IDetour> createEngine)
     {
+        if (pendingDetours.Count == 0) return;
+
         // Reflection/JIT can synchronously load another assembly and reenter this method.
-        foreach (var detour in destAndOris.ToArray())
+        foreach (var detour in pendingDetours.ToArray())
         {
             var hookMethod = detour.HookMethod;
             var hookMethodAttribute = hookMethod.GetCustomAttribute<HookMethodAttribute>();
@@ -221,13 +226,14 @@ public class MethodHook
             }
 
             var originalMethod = detour.OriginalMethod;
-            if (!Patches.InstallOnce(rawMethod, hookMethod, () =>
-                {
-                    if (detour.Obj is IMethodHookWithSet setter) setter.HookMethod(rawMethod);
-                    var engine = createEngine();
-                    engine.Patch(rawMethod, hookMethod, originalMethod);
-                })) continue;
-            // Console.WriteLine($"[Detour] Hook成功! Target:{rawMethod.DeclaringType.Name}.{rawMethod.Name} -> Hook:{hookMethod.Name}");
+            Patches.InstallOnce(rawMethod, hookMethod, () =>
+            {
+                if (detour.Obj is IMethodHookWithSet setter) setter.HookMethod(rawMethod);
+                var engine = createEngine();
+                engine.Patch(rawMethod, hookMethod, originalMethod);
+            });
+            if (!Patches.IsInstalled(rawMethod, hookMethod)) continue;
+            pendingDetours.Remove(detour);
             Debug.WriteLine("已将目标方法 \"{0}, {1}\" 的调用指向 \"{2}, {3}\" Ori: \"{4}\".", rawMethod.ReflectedType.FullName,
                 rawMethod
                 , hookMethod.ReflectedType.FullName, hookMethod
