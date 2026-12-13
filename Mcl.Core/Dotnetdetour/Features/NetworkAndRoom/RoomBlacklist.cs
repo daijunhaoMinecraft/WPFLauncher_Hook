@@ -18,7 +18,7 @@ internal static class RoomBlacklist
 {
     public static bool IsEnabled => WpfConfig.EnableRoomBlacklist;
 
-    public static List<string> UserIds => WpfConfig.RoomBlacklist ?? (WpfConfig.RoomBlacklist = new List<string>());
+    public static List<string> UserIds => WpfConfig.GetRoomBlacklistSnapshot();
 
     public static List<string> Patterns =>
         WpfConfig.RegexBlacklist ?? (WpfConfig.RegexBlacklist = new List<string>());
@@ -27,17 +27,16 @@ internal static class RoomBlacklist
     {
         if (string.IsNullOrWhiteSpace(userId))
         {
-            error = "UserID 不能为空。";
+            error = "UserID cannot be empty.";
             return false;
         }
 
-        if (UserIds.Contains(userId))
+        if (!WpfConfig.AddRoomBlacklistUser(userId))
         {
-            error = "该 UserID 已在黑名单中。";
+            error = "UserID is already in the room blacklist.";
             return false;
         }
 
-        UserIds.Add(userId);
         WpfConfig.WriteRoomBlacklist();
         error = null;
         return true;
@@ -45,9 +44,9 @@ internal static class RoomBlacklist
 
     public static bool RemoveUser(string userId, out string error)
     {
-        if (!UserIds.Remove(userId))
+        if (!WpfConfig.RemoveRoomBlacklistUser(userId))
         {
-            error = "该 UserID 不在黑名单中。";
+            error = "UserID is not in the room blacklist.";
             return false;
         }
 

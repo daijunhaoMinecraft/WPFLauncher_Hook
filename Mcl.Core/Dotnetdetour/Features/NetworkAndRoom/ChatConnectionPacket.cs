@@ -348,17 +348,20 @@ internal class ChatConnectionPacket : IMethodHook
             {
                 var playerInfo = X19Http.GetPlayerInfo(userId);
                 playerInfo["JoinRoomTime"] = X19Tools.TimestampHelper.GetCurrentTimestampMilliseconds();
-                WpfConfig.RoomPlayerList.Add(JObject.Parse(playerInfo["entity"].ToString()));
+                lock (WpfConfig.RoomPlayerListSync)
+                    WpfConfig.RoomPlayerList.Add(JObject.Parse(playerInfo["entity"].ToString()));
                 HandlePlayerJoin(jsonData, userId);
             }
             else if (operation == "out")
             {
                 var playerInfo = X19Http.GetPlayerInfo(userId);
                 // 使用安全的方式查找并移除玩家
-                var playerToRemove = WpfConfig.RoomPlayerList.FirstOrDefault(userProfileEntity =>
-                    userProfileEntity["entity_id"].ToString() == playerInfo["entity"]["entity_id"].ToString());
-
-                if (playerToRemove != null) WpfConfig.RoomPlayerList.Remove(playerToRemove);
+                lock (WpfConfig.RoomPlayerListSync)
+                {
+                    var playerToRemove = WpfConfig.RoomPlayerList.FirstOrDefault(userProfileEntity =>
+                        userProfileEntity["entity_id"]?.ToString() == playerInfo["entity"]["entity_id"].ToString());
+                    if (playerToRemove != null) WpfConfig.RoomPlayerList.Remove(playerToRemove);
+                }
 
                 //WpfConfig.RoomPlayerList.Remove(JsonConvert.DeserializeObject<acl.UserProfileEntity>(playerInfo["entity"].ToString()));
                 HandlePlayerLeave(userId, playerInfo["entity"]["name"].ToString());
@@ -462,7 +465,7 @@ internal class ChatConnectionPacket : IMethodHook
             UpdateBlacklist_Regex(blacklistFilePath_regex);
 
             // 检查玩家是否在黑名单中
-            if (WpfConfig.RoomBlacklist.Contains(userId))
+            if (WpfConfig.IsRoomBlacklisted(userId))
             {
                 HandleBlacklistedPlayer(userId);
                 if (WpfConfig.EnableWebServer)
@@ -547,23 +550,24 @@ internal class ChatConnectionPacket : IMethodHook
 
     private static void UpdateBlacklist(string filePath)
     {
+        lock (WpfConfig.RoomBlacklistSync)
         try
         {
             var jsonContent = File.ReadAllText(filePath);
             if (string.IsNullOrEmpty(jsonContent))
             {
-                WpfConfig.RoomBlacklist = new List<string>();
+                WpfConfig.ReplaceRoomBlacklist(new List<string>());
                 PluginLog.Warn("Network", "房间黑名单文件为空,自动替换成空列表");
             }
             else
             {
-                WpfConfig.RoomBlacklist = JArray.Parse(jsonContent).Select(x => x.ToString()).ToList();
+                WpfConfig.ReplaceRoomBlacklist(JArray.Parse(jsonContent).Select(x => x.ToString()).ToList());
             }
         }
         catch (Exception ex)
         {
             PluginLog.Error("Network", $"读取房间黑名单时发生错误: {ex.Message}");
-            WpfConfig.RoomBlacklist = new List<string>();
+            WpfConfig.ReplaceRoomBlacklist(new List<string>());
         }
     }
 
@@ -657,8 +661,8 @@ internal class ChatConnectionPacket : IMethodHook
                 if (Regex.IsMatch(playerName, regex))
                 {
                     // 添加到黑名单
-                    WpfConfig.RoomBlacklist.Add(userId);
-                    File.WriteAllText(blacklistFilePath, JsonConvert.SerializeObject(WpfConfig.RoomBlacklist));
+                    WpfConfig.AddRoomBlacklistUser(userId);
+                    WpfConfig.WriteRoomBlacklist();
                     PluginLog.Warn("Network", $"[RoomInfo]玩家 {playerName} 匹配正则表达式 {regex}，已添加到黑名单");
 
                     // 踢出玩家
