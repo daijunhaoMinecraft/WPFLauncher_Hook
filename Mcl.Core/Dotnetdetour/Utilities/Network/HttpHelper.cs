@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.Dynamic;
@@ -295,10 +295,10 @@ public class SimpleHttpServer
             if (WpfConfig.EnableRoomBlacklist)
             {
                 var blacklistUsers = new List<object>();
-                if (WpfConfig.RoomBlacklist != null && WpfConfig.RoomBlacklist.Count > 0)
+                if (WpfConfig.GetRoomBlacklistSnapshot().Count > 0)
                     try
                     {
-                        var userDetails = X19Http.GetPlayersInfo(WpfConfig.RoomBlacklist);
+                        var userDetails = X19Http.GetPlayersInfo(WpfConfig.GetRoomBlacklistSnapshot());
                         if (userDetails != null && userDetails["entities"] != null)
                             foreach (var user in userDetails["entities"])
                                 blacklistUsers.Add(new
@@ -314,7 +314,7 @@ public class SimpleHttpServer
                         var foundUserIds = new HashSet<string>();
                         foreach (var user in blacklistUsers) foundUserIds.Add(((dynamic)user).userId.ToString());
 
-                        foreach (var userId in WpfConfig.RoomBlacklist)
+                        foreach (var userId in WpfConfig.GetRoomBlacklistSnapshot())
                             if (!foundUserIds.Contains(userId))
                                 blacklistUsers.Add(new
                                 {
@@ -327,7 +327,7 @@ public class SimpleHttpServer
                     catch (Exception ex)
                     {
                         // 如果获取用户详情失败，至少返回基本ID信息
-                        foreach (var userId in WpfConfig.RoomBlacklist)
+                        foreach (var userId in WpfConfig.GetRoomBlacklistSnapshot())
                             blacklistUsers.Add(new
                             {
                                 userId,
@@ -662,8 +662,7 @@ public class SimpleHttpServer
                                 playerData.avatarUrl = avatarUrl;
                                 playerData.role = userId == entity.owner_id ? "房主" : "成员";
                                 playerData.ident = userId == entity.owner_id ? 1 : 0;
-                                playerData.inBlacklist = WpfConfig.RoomBlacklist != null &&
-                                                         WpfConfig.RoomBlacklist.Contains(userId);
+                                playerData.inBlacklist = WpfConfig.IsRoomBlacklisted(userId);
                                 playerData.frameId = frameId;
                                 playerData.gender = gender;
                                 playerData.signature = signature;
@@ -684,7 +683,7 @@ public class SimpleHttpServer
 
                     // 获取房间黑名单
                     if (WpfConfig.EnableRoomBlacklist)
-                        response.roomBlacklist = WpfConfig.RoomBlacklist;
+                        response.roomBlacklist = WpfConfig.GetRoomBlacklistSnapshot();
                     else
                         response.roomBlacklist = new List<string>();
 
@@ -735,7 +734,7 @@ public class SimpleHttpServer
                 SendResponse.resId = WpfConfig.RoomInfo.entity.res_id;
                 SendResponse.UserInputPassword = WpfConfig.Password;
                 SendResponse.UserJoinTime = WpfConfig.JoinOrCreateTime;
-                SendResponse.PlayerList = WpfConfig.RoomPlayerList;
+                SendResponse.PlayerList = WpfConfig.GetRoomPlayerListSnapshot();
                 // 设置当前用户ID
                 SendResponse.currentUserId = azi<arj>.Instance.User.Id;
 
@@ -770,18 +769,18 @@ public class SimpleHttpServer
             case "/get_RoomBlacklist":
                 if (WpfConfig.EnableRoomBlacklist) // 判断房间黑名单功能是否开启
                 {
-                    if (WpfConfig.RoomBlacklist != null && WpfConfig.RoomBlacklist.Count > 0)
+                    if (WpfConfig.GetRoomBlacklistSnapshot().Count > 0)
                         // 获取黑名单用户详细信息
                         try
                         {
-                            var blacklistUsersInfo = X19Http.GetPlayersInfo(WpfConfig.RoomBlacklist);
+                            var blacklistUsersInfo = X19Http.GetPlayersInfo(WpfConfig.GetRoomBlacklistSnapshot());
                             SendResponse = new
                             {
                                 error = 0,
                                 message = "获取黑名单成功",
-                                blacklist = WpfConfig.RoomBlacklist.ToList(),
+                                blacklist = WpfConfig.GetRoomBlacklistSnapshot(),
                                 blacklistInfo = blacklistUsersInfo,
-                                count = WpfConfig.RoomBlacklist.Count
+                                count = WpfConfig.GetRoomBlacklistSnapshot().Count
                             };
                         }
                         catch (Exception ex)
@@ -791,9 +790,9 @@ public class SimpleHttpServer
                             {
                                 error = 0,
                                 message = "获取黑名单成功，但获取用户详情失败",
-                                blacklist = WpfConfig.RoomBlacklist.ToList(),
+                                blacklist = WpfConfig.GetRoomBlacklistSnapshot(),
                                 errorDetail = ex.Message,
-                                count = WpfConfig.RoomBlacklist.Count
+                                count = WpfConfig.GetRoomBlacklistSnapshot().Count
                             };
                         }
                     else
@@ -848,7 +847,7 @@ public class SimpleHttpServer
                     roomBlacklist = new
                     {
                         isEnabled = WpfConfig.EnableRoomBlacklist,
-                        count = WpfConfig.RoomBlacklist?.Count ?? 0
+                        count = WpfConfig.GetRoomBlacklistSnapshot().Count
                     },
                     regexBlacklist = new
                     {
@@ -1138,16 +1137,14 @@ public class SimpleHttpServer
                         else
                         {
                             // 将用户添加到黑名单
-                            if (WpfConfig.RoomBlacklist == null) WpfConfig.RoomBlacklist = new List<string>();
-
-                            if (!WpfConfig.RoomBlacklist.Contains(userId)) WpfConfig.RoomBlacklist.Add(userId);
+                            WpfConfig.AddRoomBlacklistUser(userId);
 
                             // 保存黑名单到文件
                             var blacklistFolderPath = Path.Combine(Directory.GetCurrentDirectory(), "RoomConfig");
                             var blacklistFilePath = Path.Combine(blacklistFolderPath, "BlackList.json");
 
                             Directory.CreateDirectory(blacklistFolderPath);
-                            File.WriteAllText(blacklistFilePath, JsonConvert.SerializeObject(WpfConfig.RoomBlacklist));
+                            WpfConfig.WriteRoomBlacklist();
 
                             // 如果当前用户是房主，尝试踢出黑名单用户
                             var currentUserId = azi<arj>.Instance.User.Id;
@@ -1185,21 +1182,21 @@ public class SimpleHttpServer
                         {
                             SendResponse = JToken.FromObject(new { error = 1, message = "房间黑名单功能未开启" });
                         }
-                        else if (WpfConfig.RoomBlacklist == null || !WpfConfig.RoomBlacklist.Contains(userId))
+                        else if (!WpfConfig.IsRoomBlacklisted(userId))
                         {
                             SendResponse = JToken.FromObject(new { error = 1, message = "该用户不在黑名单中" });
                         }
                         else
                         {
                             // 从黑名单中移除用户
-                            WpfConfig.RoomBlacklist.Remove(userId);
+                            WpfConfig.RemoveRoomBlacklistUser(userId);
 
                             // 保存黑名单到文件
                             var blacklistFolderPath = Path.Combine(Directory.GetCurrentDirectory(), "RoomConfig");
                             var blacklistFilePath = Path.Combine(blacklistFolderPath, "BlackList.json");
 
                             Directory.CreateDirectory(blacklistFolderPath);
-                            File.WriteAllText(blacklistFilePath, JsonConvert.SerializeObject(WpfConfig.RoomBlacklist));
+                            WpfConfig.WriteRoomBlacklist();
 
                             SendResponse = JToken.FromObject(new { error = 0, message = "已将用户从黑名单中移除" });
                         }
@@ -1288,9 +1285,7 @@ public class SimpleHttpServer
                                         RoomPlayerIsMatchInfo.Add(JToken.FromObject(new
                                             { UserID = userId, RoomplayerName = playerName, IsMatchRegex = true }));
                                         // 判断userId是否存在黑名单里
-                                        if (!WpfConfig.RoomBlacklist.Contains(userId))
-                                            // 将玩家UID加入黑名单
-                                            WpfConfig.RoomBlacklist.Add(userId);
+                                        WpfConfig.AddRoomBlacklistUser(userId);
                                         // 踢出玩家
                                         JObject RemovePlayerReturn;
                                         do
@@ -1913,9 +1908,7 @@ public class SimpleHttpServer
                                                     UserID = userId, RoomplayerName = playerName, IsMatchRegex = true
                                                 }));
                                                 // 判断userId是否存在黑名单里
-                                                if (!WpfConfig.RoomBlacklist.Contains(userId))
-                                                    // 将玩家UID加入黑名单
-                                                    WpfConfig.RoomBlacklist.Add(userId);
+                                                WpfConfig.AddRoomBlacklistUser(userId);
                                                 // 踢出玩家
                                                 JObject RemovePlayerReturn;
                                                 do

@@ -1,4 +1,4 @@
-using Mcl.Core.Dotnetdetour.Utilities.Diagnostics;
+﻿using Mcl.Core.Dotnetdetour.Utilities.Diagnostics;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -119,14 +119,14 @@ internal class RoomManager : IMethodHook
             WpfConfig.JoinOrCreateTime = X19Tools.TimestampHelper.GetCurrentTimestampMilliseconds();
             PluginLog.Debug("Network", $"[RoomManage] 创建房间时间: {WpfConfig.JoinOrCreateTime}");
 
-            WpfConfig.RoomPlayerList.Clear();
+            lock (WpfConfig.RoomPlayerListSync) WpfConfig.RoomPlayerList.Clear();
             var BuildPostGetPlayerInfo = new { entity_ids = new List<string> { result.entity.owner_id } };
             
             var GetPlayerInfoResult = JObject.Parse(X19Http.Post("/user/query/search-by-ids", JsonConvert.SerializeObject(BuildPostGetPlayerInfo)));
             foreach (var PlayerInfo in GetPlayerInfoResult["entities"])
             {
                 PlayerInfo["JoinRoomTime"] = WpfConfig.JoinOrCreateTime;
-                WpfConfig.RoomPlayerList.Add(JObject.Parse(PlayerInfo.ToString()));
+                lock (WpfConfig.RoomPlayerListSync) WpfConfig.RoomPlayerList.Add(JObject.Parse(PlayerInfo.ToString()));
             }
 
             // 发送WebSocket通知
@@ -538,11 +538,11 @@ Port: {config.CppGameCfg.room_info.port}
         WpfConfig.RoomInfo.entity.fids = newPlayerList;
         WpfConfig.RoomInfo.entity.cur_num = (uint)newPlayerList.Count;
 
-        WpfConfig.RoomPlayerList.Clear();
+        lock (WpfConfig.RoomPlayerListSync) WpfConfig.RoomPlayerList.Clear();
         foreach (var PlayerInfo in Get_Player_Info["entities"])
         {
             PlayerInfo["JoinRoomTime"] = 0;
-            WpfConfig.RoomPlayerList.Add(JObject.Parse(PlayerInfo.ToString()));
+            lock (WpfConfig.RoomPlayerListSync) WpfConfig.RoomPlayerList.Add(JObject.Parse(PlayerInfo.ToString()));
         }
 
         RoomManagementWindow.NotifyRoomPlayersChanged();
@@ -675,7 +675,7 @@ Port: {config.CppGameCfg.room_info.port}
 
         WpfConfig.RoomInfo = null;
         WpfConfig.Password = "";
-        WpfConfig.RoomPlayerList.Clear();
+        lock (WpfConfig.RoomPlayerListSync) WpfConfig.RoomPlayerList.Clear();
         WpfConfig.JoinOrCreateTime = 0;
         
         LeftOriginal(roomId);

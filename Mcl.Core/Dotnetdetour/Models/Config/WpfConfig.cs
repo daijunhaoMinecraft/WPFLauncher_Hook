@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
@@ -34,6 +34,7 @@ public class WpfConfig
     public static bool Use64BitBedrock = true;
     public static JArray ReceivedMessages = new();
     public static bool EnableRoomBlacklist = false;
+    public static readonly object RoomBlacklistSync = new object();
     public static List<string> RoomBlacklist = new();
     public static List<string> RegexBlacklist = new();
     public static int MaxRoomCount = 16;
@@ -43,6 +44,7 @@ public class WpfConfig
     public static Uri ServerListUri = new(ServerListUrl);
     public static JObject ServerList = new();
 
+    public static readonly object RoomPlayerListSync = new object();
     public static JArray RoomPlayerList = new();
     public static long JoinOrCreateTime = 0;
     public static string LauncherRootDirectory = Directory.GetCurrentDirectory();
@@ -135,9 +137,54 @@ public class WpfConfig
     private static string RoomConfigPath(string fileName) =>
         Path.Combine(LauncherRootDirectory, "RoomConfig", fileName);
 
-    public static void WriteRoomBlacklist() => WriteList("BlackList.json", RoomBlacklist);
+    public static List<string> GetRoomBlacklistSnapshot()
+    {
+        lock (RoomBlacklistSync) return new List<string>(RoomBlacklist ?? new List<string>());
+    }
+
+    public static bool IsRoomBlacklisted(string userId)
+    {
+        lock (RoomBlacklistSync) return RoomBlacklist != null && RoomBlacklist.Contains(userId);
+    }
+
+    public static bool AddRoomBlacklistUser(string userId)
+    {
+        lock (RoomBlacklistSync)
+        {
+            if (RoomBlacklist == null) RoomBlacklist = new List<string>();
+            if (RoomBlacklist.Contains(userId)) return false;
+            RoomBlacklist.Add(userId);
+            return true;
+        }
+    }
+
+    public static bool RemoveRoomBlacklistUser(string userId)
+    {
+        lock (RoomBlacklistSync) return RoomBlacklist != null && RoomBlacklist.Remove(userId);
+    }
+
+    public static void ReplaceRoomBlacklist(IEnumerable<string> userIds)
+    {
+        var replacement = userIds == null ? new List<string>() : new List<string>(userIds);
+        lock (RoomBlacklistSync) RoomBlacklist = replacement;
+    }
+
+    public static JArray GetRoomPlayerListSnapshot()
+    {
+        lock (RoomPlayerListSync) return RoomPlayerList == null ? new JArray() : (JArray)RoomPlayerList.DeepClone();
+    }
+
+    public static void WriteRoomBlacklist()
+    {
+        lock (RoomBlacklistSync)
+            WriteList("BlackList.json", RoomBlacklist == null ? new List<string>() : new List<string>(RoomBlacklist));
+    }
+
     public static void WriteRegexBlacklist() => WriteList("RegexBlackList.json", RegexBlacklist);
-    public static void ReadRoomBlacklist() => RoomBlacklist = ReadList("BlackList.json");
+    public static void ReadRoomBlacklist()
+    {
+        lock (RoomBlacklistSync) RoomBlacklist = ReadList("BlackList.json");
+    }
     public static void ReadRegexBlacklist() => RegexBlacklist = ReadList("RegexBlackList.json");
 
     private static void WriteList(string fileName, List<string> values) =>
