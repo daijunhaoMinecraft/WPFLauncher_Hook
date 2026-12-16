@@ -36,6 +36,7 @@ using WPFLauncher.ViewModel.LobbyGame;
 using Exception = System.Exception;
 
 using Mcl.Core.Dotnetdetour.Utilities.Diagnostics;
+using Mcl.Core.Dotnetdetour.Features.GameTweaks;
 namespace Mcl.Core.Dotnetdetour.Utilities.Network;
 
 public class SimpleHttpServer
@@ -72,7 +73,7 @@ public class SimpleHttpServer
         }
 
         // 使用配置中的HTTP端口
-        var httpAddress = $"http://127.0.0.1:{WpfConfig.HttpPort}/";
+        var httpAddress = $"http://*:{WpfConfig.HttpPort}/";
 
         _httpListener = new HttpListener();
         _httpListener.Prefixes.Add(httpAddress); // 使用配置的地址
@@ -744,6 +745,52 @@ public class SimpleHttpServer
                 // 房间黑名单配置信息
                 SendResponse.isRoomBlacklistEnabled = WpfConfig.EnableRoomBlacklist;
                 SendResponse.isRegexBlacklistEnabled = WpfConfig.EnableRoomBlacklist;
+                break;
+            case "/StartNetGame":
+                {
+                    var queryParams = ParseQueryString(context.Request.Url.Query);
+                    var entityId = queryParams["entity_id"] ?? queryParams["entityId"] ?? queryParams["item_id"];
+                    var roleIndex = int.TryParse(queryParams["roleIndex"] ?? queryParams["role_index"], out var index)
+                        ? index
+                        : 0;
+                    var timeoutMs = int.TryParse(queryParams["timeoutMs"] ?? queryParams["timeout"], out var timeout)
+                        ? timeout
+                        : 0;
+
+                    if (string.IsNullOrWhiteSpace(entityId))
+                    {
+                        SendResponse = new { error = 1, message = "查询字符串必须的参数: entity_id", pid = 0 };
+                        break;
+                    }
+
+                    // 启动需要等宿主把游戏进程拉起来, 可能要几十秒。这里放到后台线程并异步写回响应,
+                    // 避免长时间阻塞 HttpListener 的请求循环导致其他 HTTP/房间接口排队。
+                    var launchContext = context;
+                    IsSendResponseFlag = false;
+                    Task.Run(() =>
+                    {
+                        NetGameLaunchResult launchResult;
+                        try
+                        {
+                            launchResult = NetGameLauncher.Launch(entityId, roleIndex, timeoutMs);
+                        }
+                        catch (Exception e)
+                        {
+                            PluginLog.Error("Web", e, "[NetGame] 启动网络游戏失败");
+                            launchResult = new NetGameLaunchResult { error = 1, message = $"启动网络游戏失败: {e.Message}" };
+                        }
+
+                        try
+                        {
+                            sendJsonResponse(launchContext.Response, launchResult);
+                            launchContext.Response.Close();
+                        }
+                        catch (Exception e)
+                        {
+                            PluginLog.Error("Web", e, "[NetGame] 写回启动结果失败");
+                        }
+                    });
+                }
                 break;
             case "/get_pathinfo":
                 var staticMembers =
@@ -1706,6 +1753,7 @@ public class SimpleHttpServer
                         {
                             "/get_roominfo",
                             "/roommanage",
+                            "/StartNetGame?entity_id={网络游戏entity_id}&roleIndex={角色索引}",
                             "/network-capture",
                             "/help",
                             "/Room/AddBlacklist/{userId}",

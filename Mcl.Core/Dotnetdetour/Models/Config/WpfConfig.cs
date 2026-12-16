@@ -20,8 +20,8 @@ public class WpfConfig
     public static string GetVersion() => typeof(WpfConfig).Assembly
         .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
         ?? typeof(WpfConfig).Assembly.GetName().Version.ToString();
-    public static string DefaultWebSocketAddress = "ws://127.0.0.1:4600/websocket";
-    public static string DefaultHttpAddress = "http://127.0.0.1:4600/";
+    public static string DefaultWebSocketAddress = "ws://*:4600/websocket";
+    public static string DefaultHttpAddress = "http://*:4600/";
     public static int HttpPort = 4600;
     public static bool CookieLoginWithoutMpay = false;
     public static string LastChatResponse = string.Empty;
@@ -47,6 +47,17 @@ public class WpfConfig
     public static readonly object RoomPlayerListSync = new object();
     public static JArray RoomPlayerList = new();
     public static long JoinOrCreateTime = 0;
+
+    /// <summary>
+    ///     房间运行态 (成员列表/黑名单/接收记录) 的跨线程同步点: 网络收包线程与 Web 请求线程都会读写这些字段,
+    ///     锁内只做内存操作, 不要在持有时调用宿主 UI、网络请求或事件处理器。
+    /// </summary>
+    public static readonly object RoomStateSync = new object();
+
+    /// <summary>接收记录上限: Web 端只读取最近记录, 不设上限会随运行时间一直增长。</summary>
+    public const int MaxReceivedMessages = 200;
+
+    private static readonly object ReceivedMessagesSync = new object();
     public static string LauncherRootDirectory = Directory.GetCurrentDirectory();
     public static bool EnableWebServer = false;
     public static bool UseCustomServerAddress = false;
@@ -110,6 +121,10 @@ public class WpfConfig
     public static bool UseJavaExe = false;
     // false 时沿用宿主 td.c 原方法返回的游戏目录；true 时忽略原方法，始终使用下载目录下的 Game\.minecraft
     public static bool ForceMinecraftPath = false;
+
+    // 调试用途：java(w).exe 启动后先挂起指定秒数再恢复，默认关闭、默认 3 秒
+    public static bool EnableJavaStartupFreeze = false;
+    public static int JavaStartupFreezeSeconds = 3;
 
     public static Logger DefaultLogger = LogManager.GetCurrentClassLogger();
     public static List<FriendStatus> FriendStatuses = new();
@@ -186,6 +201,44 @@ public class WpfConfig
         lock (RoomBlacklistSync) RoomBlacklist = ReadList("BlackList.json");
     }
     public static void ReadRegexBlacklist() => RegexBlacklist = ReadList("RegexBlackList.json");
+
+    public static string RoomBlacklistPath => RoomConfigPath("BlackList.json");
+    public static string RegexBlacklistPath => RoomConfigPath("RegexBlackList.json");
+
+    /// <summary>追加一条接收记录并裁剪到上限, 写入端唯一入口。</summary>
+    public static void AddReceivedMessage(JToken message)
+    {
+        if (message == null) return;
+        lock (ReceivedMessagesSync)
+        {
+            ReceivedMessages.Add(message);
+            while (ReceivedMessages.Count > MaxReceivedMessages) ReceivedMessages.RemoveAt(0);
+        }
+    }
+
+    /// <summary>接收记录快照: 交给 Web 线程序列化, 避免与写入线程共用同一个 JArray。</summary>
+    public static JArray SnapshotReceivedMessages()
+    {
+        var snapshot = new JArray();
+        lock (ReceivedMessagesSync)
+        {
+            foreach (var message in ReceivedMessages) snapshot.Add(message.DeepClone());
+        }
+
+        return snapshot;
+    }
+
+    /// <summary>房间成员列表快照, 用于 HTTP/WebSocket 序列化。</summary>
+    public static JArray SnapshotRoomPlayerList()
+    {
+        var snapshot = new JArray();
+        lock (RoomStateSync)
+        {
+            foreach (var player in RoomPlayerList ?? new JArray()) snapshot.Add(player.DeepClone());
+        }
+
+        return snapshot;
+    }
 
     private static void WriteList(string fileName, List<string> values) =>
         AtomicFile.WriteAllText(RoomConfigPath(fileName), JsonConvert.SerializeObject(values ?? new List<string>()));

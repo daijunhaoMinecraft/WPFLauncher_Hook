@@ -186,7 +186,7 @@ public class InitHook : IMethodHook
                 }
 
                 // 启动新服务器
-                WpfConfig.DefaultHttpAddress = $"http://127.0.0.1:{WpfConfig.HttpPort}/";
+                WpfConfig.DefaultHttpAddress = $"http://*:{WpfConfig.HttpPort}/";
                 _runningServer = new SimpleHttpServer();
                 _currentServerPort = WpfConfig.HttpPort; // 记录最新端口
 

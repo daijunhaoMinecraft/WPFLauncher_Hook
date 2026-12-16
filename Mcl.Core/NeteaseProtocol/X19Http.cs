@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Text;
@@ -107,15 +107,16 @@ public class X19Http
         }
     }
 
-    public static JObject GetPlayerInfo(string uid)
+    /// <param name="timeoutMilliseconds">Zero keeps the client wide timeout; callers on the packet path pass a bound.</param>
+    public static JObject GetPlayerInfo(string uid, int timeoutMilliseconds = 0)
     {
         return JObject.Parse(Post("/user/query/search-by-uid",
-            JsonConvert.SerializeObject(new { user_id = uid })));
+            JsonConvert.SerializeObject(new { user_id = uid }), "", RequestType.Common, timeoutMilliseconds));
     }
 
-    public static JObject GetPlayersInfo(List<string> uids)
+    public static JObject GetPlayersInfo(List<string> uids, int timeoutMilliseconds = 0)
     {
         return JObject.Parse(Post("/user/query/search-by-ids",
-            JsonConvert.SerializeObject(new { entity_ids = uids })));
+            JsonConvert.SerializeObject(new { entity_ids = uids }), "", RequestType.Common, timeoutMilliseconds));
     }
 }

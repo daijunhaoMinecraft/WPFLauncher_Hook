@@ -1,4 +1,4 @@
-﻿using Mcl.Core.Dotnetdetour.Utilities.Diagnostics;
+using Mcl.Core.Dotnetdetour.Utilities.Diagnostics;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -52,6 +52,11 @@ public class GameProcessStartupHook : IMethodHook
 
             if (processResult != null)
             {
+                // The host starts the process inside the original call, so this is the earliest managed point
+                // at which the game process can be suspended for debugging.
+                if (WpfConfig.EnableJavaStartupFreeze && IsJavaExecutable(executablePath))
+                    JavaStartupFreeze.Suspend(processResult, WpfConfig.JavaStartupFreezeSeconds);
+
                 processResult.EnableRaisingEvents = true;
                 processResult.Exited += (sender, e) =>
                     PluginLog.Info("Process", "Outer process exited: file={0}", Path.GetFileName(executablePath));
@@ -240,6 +245,14 @@ public class GameProcessStartupHook : IMethodHook
     internal void OutputProcess(object sender, DataReceivedEventArgs receivedData) { }
 
     #region 私有辅助方法
+
+    /// <summary>The outer hook also starts Bedrock and launcher tools; only the Java game process is eligible.</summary>
+    private static bool IsJavaExecutable(string executablePath)
+    {
+        var fileName = Path.GetFileName((executablePath ?? string.Empty).Trim().Trim('"'));
+        return string.Equals(fileName, "java.exe", StringComparison.OrdinalIgnoreCase) ||
+               string.Equals(fileName, "javaw.exe", StringComparison.OrdinalIgnoreCase);
+    }
 
     private void HandleBedrockPreStart(ref string fileName, ref string workDirectory, ref string args, out string timestampFolder, out string errorLogPath)
     {

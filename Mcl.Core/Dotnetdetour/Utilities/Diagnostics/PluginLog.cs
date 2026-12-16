@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Concurrent;
 using System.Globalization;
 using NLog;
@@ -13,7 +13,14 @@ public static class PluginLog
     private static readonly ConcurrentDictionary<string, SuppressionState> Suppressed =
         new ConcurrentDictionary<string, SuppressionState>();
 
+    /// <summary>Callers can skip building diagnostic strings when debug logging is off.</summary>
+    public static bool IsDebugEnabled => Logger.IsDebugEnabled;
+
     public static void Debug(string module, object message) => Write(LogLevel.Debug, module, message?.ToString(), null, false);
+
+    /// <summary>Raw message overload: the text is logged verbatim, without <see cref="string.Format" /> placeholders.</summary>
+    public static void Debug(string module, string message) => Write(LogLevel.Debug, module, message, null, false);
+
     public static void Debug(string module, string format, params object[] args) =>
         Write(LogLevel.Debug, module, Format(format, args), null, false);
     public static void Debug(string module, Func<string> messageFactory)
