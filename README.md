@@ -87,6 +87,8 @@
 
 - 支持添加配置模板(配置模板位置:MCLauncher/ConfigTemplate, 文件名称:Name.json, json内容格式为MCLauncher/config.json)
 - 支持导入上次调试的配置
+- 可选实验性 WebView2 浏览器内核（设置 → 常规 → 使用 WebView2 浏览器内核，默认关闭；需系统已安装 Microsoft Edge WebView2 Runtime）：开启并重启后由 WebView2 承载启动器内网页，支持网页右键菜单与 DevTools（F12、Ctrl+Shift+I 或右键菜单“检查”），未安装运行时会回退 CefSharp
+  - 已知限制：WebView2 模式不包含原有浏览器网络抓包；4399 登录辅助请求改用托管 HttpClient 与独立 CookieContainer（与 WebView2 Cookie 不共享）；网页 HWND 覆盖层与输入法需要在真实启动器中人工确认；切换内核或开关 Runtime 后需重启启动器
 
 #### 4.登录
 

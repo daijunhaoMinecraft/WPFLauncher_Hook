@@ -40,7 +40,7 @@
   - 无反编译元数据注释（Token/RVA/File Offset）；
   - 直接 `Console.Write*` 只出现在 `ConsoleOutput.cs`，以及 `GameProcessHooks.cs` 中受 `WpfConfig.ShowGameLogsInConsole` 保护的语句里；
   - 所有 XAML `Window`/`BaseWindow` 合并共享 `Fluent.xaml`，且不在窗口级重复定义 Style；
-  - **XAML 窗口数恰为 24**，**`ConfigManager` 中 `new ConfigEntry(` 恰为 50**；
+  - **XAML 窗口数恰为 24**，**`ConfigManager` 中 `new ConfigEntry(` 恰为 51**；
   - 不存在 `WpfConfig.Legacy.cs`。
 - 新增/删除窗口或配置项时，必须同步更新 `Verify-Source.ps1` 中的计数和相关文档。
 - 无宿主程序集时可用 `-SkipMainBuild` 只跑源码审计；这不等于主项目构建成功。
@@ -73,6 +73,7 @@
 - 宿主已提供的程序集设 `<Private>false</Private>`。确需随插件分发时设 `true`，并显式增加公开产物复制步骤、确认授权；仅设 `Private=true` 不会让 Actions 发布它。经批准的独立运行时文件只能放入 `build-artifacts` 分支的 `build/`。
 - 原生 DLL/EXE 不是 C# 引用：通过 P/Invoke 使用，按运行时资源单独处理（优先作为嵌入资源）。
 - Actions 的 `WPFLAUNCHER_HOOK_BUILD_DEPLOY_KEY` 是只读 Deploy Key；不得打印密钥，不得让工作流上传 `.private-build` 内容。
+- 可选 WebView2 后端（`WpfConfig.UseWebView2`，默认关闭、重启生效）的 `Microsoft.Web.WebView2.Core/Wpf`（1.0.4402.50）与 x86 `WebView2Loader.dll` 同样由私有仓库 `launcher/` 提供，但只作为 `EmbeddedResource` 编入 `Mcl.Core.dll`，不要添加编译期 `<Reference>`：CLR 会先探测启动器目录再触发 `AssemblyResolve`，外部同名 DLL 会覆盖嵌入副本。运行时按内容哈希解包到本地缓存并用 `Assembly.UnsafeLoadFrom` 先 Core 后 Wpf 加载，再通过 `WebView2Api` 反射调用；升级版本时同步 `WebView2Sdk.SdkVersion` 与 `THIRD-PARTY-NOTICES.md`。不要把这些二进制提交到本仓库或构建产物。启用时由 `Features/Browser` 以 DesignMode 方式跳过 CEF 初始化；默认路径仍走 CefSharp，Runtime 缺失或预检失败时自动保持默认路径。
 
 ## CI、构建产物与更新
 

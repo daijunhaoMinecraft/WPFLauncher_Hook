@@ -138,6 +138,19 @@
         <EmbeddedResource Include="Resources\Native\wintun.dll">
             <LogicalName>Mcl.Core.Native.wintun.dll</LogicalName>
         </EmbeddedResource>
+        <!-- Embed-only: compile-time WebView2 references would let the CLR probe the launcher directory first. -->
+        <EmbeddedResource Include="$(LauncherDirectory)\Microsoft.Web.WebView2.Core.dll">
+            <LogicalName>Mcl.Core.Resources.WebView2.Microsoft.Web.WebView2.Core.dll</LogicalName>
+            <Link>Resources\WebView2\Microsoft.Web.WebView2.Core.dll</Link>
+        </EmbeddedResource>
+        <EmbeddedResource Include="$(LauncherDirectory)\Microsoft.Web.WebView2.Wpf.dll">
+            <LogicalName>Mcl.Core.Resources.WebView2.Microsoft.Web.WebView2.Wpf.dll</LogicalName>
+            <Link>Resources\WebView2\Microsoft.Web.WebView2.Wpf.dll</Link>
+        </EmbeddedResource>
+        <EmbeddedResource Include="$(LauncherDirectory)\WebView2Loader.dll">
+            <LogicalName>Mcl.Core.Native.WebView2Loader.dll</LogicalName>
+            <Link>Resources\Native\WebView2Loader.dll</Link>
+        </EmbeddedResource>
     </ItemGroup>
     <ItemGroup>
         <Page Include="Dotnetdetour\**\*.xaml" />

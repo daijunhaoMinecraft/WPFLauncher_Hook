@@ -373,8 +373,12 @@ namespace Mcl.Core.Dotnetdetour.Features.Optimization
     // ========================================================================
     // Hook 保持不变
     // ========================================================================
-    public class ChromeBrowserLoadHook : IMethodHook
+    public class ChromeBrowserLoadHook : IMethodHook, IConditionalHook
     {
+        // In WebView2 mode the browser Load call is redirected by WebView2BrowserHooks; installing
+        // this CEF request handler as well would replace that hook and capture a null request context.
+        public bool IsEnabled => !Mcl.Core.Dotnetdetour.Features.Browser.WebView2Runtime.IsActive;
+
         [HookMethod("WPFLauncher.View.ChromeBrowser", "e", "Original")]
         public static void e(ChromiumWebBrowser instance, string bfw) 
         {

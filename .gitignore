@@ -44,6 +44,8 @@ _ReSharper*/
 **/WPFLauncher*.dll
 **/WPFControls.dll
 **/CefSharp*.dll
+**/Microsoft.Web.WebView2*.dll
+**/WebView2Loader*.dll
 
 # Share only Rider launch definitions, never the local host or account data.
 /.run/*

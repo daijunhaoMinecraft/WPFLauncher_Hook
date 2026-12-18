@@ -10,7 +10,6 @@ using Newtonsoft.Json.Linq;
 using NLog;
 using WPFLauncher.Code;
 using WPFLauncher.Network.Protocol.LobbyGame;
-using WPFLauncher.Util;
 using WPFLauncher.View.UI;
 
 namespace Mcl.Core.Dotnetdetour.Models.Config;
@@ -78,7 +77,8 @@ public class WpfConfig
     public static int DownloadWorkerCount = 8;
     public static bool EnableParallelDownloads = false;
     public static int ParallelDownloadThresholdMb = 30;
-    public static string BedrockDirectory = td.s;
+    // 空值由 ConfigManager 解析为 <下载目录>\MinecraftBENetease 并自动创建。
+    public static string BedrockDirectory = string.Empty;
     public static bool EnableBedrockCacheCleanup = false;
     public static bool EnableBedrockMcpCopy = false;
     public static string BedrockPackcacheDirectory = Path.Combine(
@@ -92,6 +92,8 @@ public class WpfConfig
 
     // Advanced
     public static bool EnableModInjection = false;
+    // 实验性浏览器后端：默认关闭以保持 CefSharp；开启后使用系统 WebView2 Runtime，重启生效。
+    public static bool UseWebView2 = false;
 
     public static bool WriteLauncherLogsToFile = true;
     

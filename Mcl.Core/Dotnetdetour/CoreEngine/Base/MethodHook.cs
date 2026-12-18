@@ -42,10 +42,11 @@ public class MethodHook
 
         // 核心修改：如果传了特定类型，只实例化这些特定的 Hook 类
         if (specificHookTypes != null)
-            monitors = specificHookTypes.Select(t => (IMethodHook)Activator.CreateInstance(t));
+            monitors = specificHookTypes.Select(t => (IMethodHook)Activator.CreateInstance(t)).Where(IsActiveHook);
         else
             monitors = new[] { Assembly.GetExecutingAssembly() }
-                .SelectMany(t => t.GetImplementedObjectsByInterface<IMethodHook>());
+                .SelectMany(t => t.GetImplementedObjectsByInterface<IMethodHook>())
+                .Where(IsActiveHook);
 
         foreach (var monitor in monitors)
         {
@@ -109,7 +110,8 @@ public class MethodHook
             // 避免对目标程序集(WPFLauncher.exe)调用GetTypes()导致过早触发静态构造函数
             // (如tb类的static readonly字段初始化, 在模块初始化阶段依赖的状态尚未就绪)
             monitors = new[] { Assembly.GetExecutingAssembly() }
-                .SelectMany(t => t.GetImplementedObjectsByInterface<IMethodHook>());
+                .SelectMany(t => t.GetImplementedObjectsByInterface<IMethodHook>())
+                .Where(IsActiveHook);
         }
         else
         {
@@ -130,7 +132,8 @@ public class MethodHook
                 .Distinct()
                 .ToArray();
             monitors = assemblies
-                .SelectMany(d => d.GetImplementedObjectsByInterface<IMethodHook>());
+                .SelectMany(d => d.GetImplementedObjectsByInterface<IMethodHook>())
+                .Where(IsActiveHook);
         }
 
         foreach (var monitor in monitors)
@@ -390,6 +393,9 @@ public class MethodHook
     {
         InstallAssembly(args.LoadedAssembly, DetourFactory.CreateDetourEngine);
     }
+
+    private static bool IsActiveHook(IMethodHook hook)
+        => !(hook is IConditionalHook conditional) || conditional.IsEnabled;
 
     internal static void InstallAssembly(Assembly assembly, Func<IDetour> createEngine)
     {

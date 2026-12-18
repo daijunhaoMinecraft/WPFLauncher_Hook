@@ -7,6 +7,7 @@ using System.Threading;
 using System.Threading.Tasks; // 引入 Task
 using Mcl.Core.Dotnetdetour.CoreEngine.Base;
 using Mcl.Core.Dotnetdetour.Features.AntiCheatBypass;
+using Mcl.Core.Dotnetdetour.Features.Browser;
 using Mcl.Core.Dotnetdetour.Features.GameTweaks;
 using Mcl.Core.Dotnetdetour.Features.GeneralHooks;
 using Mcl.Core.Dotnetdetour.Models.Config;
@@ -147,6 +148,10 @@ namespace System.Runtime.CompilerServices
             
             Mcl.Core.Dotnetdetour.Utilities.Diagnostics.LauncherLogging.Configure(false, false, WpfConfig.LauncherRootDirectory);
             ConfigManager.Load();
+
+            // Must run before InitMpay installs the full hook set: enables the opt-in WebView2 backend
+            // and validates the Runtime, or leaves the default CefSharp hooks active as a fallback.
+            WebView2Runtime.InitializeFromConfig();
 
             var dummyColor = System.Drawing.SystemColors.Window; 
             var dummyFont = System.Drawing.SystemFonts.DefaultFont;

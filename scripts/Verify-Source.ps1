@@ -36,11 +36,22 @@ foreach ($file in Get-ChildItem -LiteralPath (Join-Path $sourceRoot 'Dotnetdetou
 if ($windowCount -ne 24) { $problems.Add("Expected 24 XAML windows; found $windowCount. Update the audit when adding a view.") }
 $configDirectory = Join-Path $sourceRoot 'Dotnetdetour\Models\Config'
 $registry = [IO.File]::ReadAllText((Join-Path $configDirectory 'ConfigManager.cs'))
-if ([regex]::Matches($registry, 'new ConfigEntry\(').Count -ne 50) {
-    $problems.Add('Expected 50 registered settings. Update the audit and documentation when adding a setting.')
+if ([regex]::Matches($registry, 'new ConfigEntry\(').Count -ne 51) {
+    $problems.Add('Expected 51 registered settings. Update the audit and documentation when adding a setting.')
 }
 if (Test-Path -LiteralPath (Join-Path $configDirectory 'WpfConfig.Legacy.cs')) {
     $problems.Add('Removed legacy C# aliases must not be reintroduced; preserve JSON keys in the registry instead.')
+}
+$project = [IO.File]::ReadAllText((Join-Path $sourceRoot 'Mcl.Core.csproj'))
+if ($project -match '<Reference\s+Include="Microsoft\.Web\.WebView2\.') {
+    $problems.Add('WebView2 SDK assemblies must stay embedded resources without compile-time references.')
+}
+foreach ($webView2Resource in @(
+    'Mcl.Core.Resources.WebView2.Microsoft.Web.WebView2.Core.dll',
+    'Mcl.Core.Resources.WebView2.Microsoft.Web.WebView2.Wpf.dll')) {
+    if ($project -notmatch [regex]::Escape($webView2Resource)) {
+        $problems.Add("Missing embedded WebView2 resource: $webView2Resource")
+    }
 }
 if ($problems.Count -gt 0) { throw ($problems -join [Environment]::NewLine) }
 Write-Host "PASS: $($sources.Count) source files checked; $windowCount windows use the shared Fluent theme."

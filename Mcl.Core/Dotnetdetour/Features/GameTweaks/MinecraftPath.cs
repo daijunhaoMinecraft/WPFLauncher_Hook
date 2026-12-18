@@ -113,23 +113,43 @@ public class MinecraftPath : IMethodHook
     [HookMethod("WPFLauncher.Util.td", "i")]
     private static string InitializeBedrockPath()
     {
-        var result = "";
-        var regGetPath = RegistryHelper.GetValue("MinecraftBENeteasePath");
         var userSelectPath = WpfConfig.BedrockDirectory;
-        var checkResultUserSelectPath = CheckPermission(userSelectPath);
-        var checkResultRegGetPath = CheckPermission(regGetPath);
-        result = userSelectPath;
-        if (!checkResultUserSelectPath && !checkResultRegGetPath)
+        if (string.IsNullOrWhiteSpace(userSelectPath)) return UseDefaultBedrockPath();
+        if (CheckPermission(userSelectPath))
         {
-            PluginLog.Error("Game", 
-                $"MinecraftBENeteasePath not valid permission: {regGetPath} | {userSelectPath}");
-            result = Path.Combine(td.n, "MinecraftBENeteasePath");
-            RegistryHelper.SetValue("MinecraftBENeteasePath", result);
+            WpfConfig.BedrockDirectory = userSelectPath;
+            return userSelectPath;
         }
 
-        if (!checkResultUserSelectPath) result = regGetPath;
+        var regGetPath = RegistryHelper.GetValue("MinecraftBENeteasePath");
+        if (CheckPermission(regGetPath))
+        {
+            WpfConfig.BedrockDirectory = regGetPath;
+            return regGetPath;
+        }
 
-        WpfConfig.BedrockDirectory = result;
-        return result;
+        PluginLog.Warn("Game", $"MinecraftBENeteasePath not valid permission: {regGetPath} | {userSelectPath}");
+        return UseDefaultBedrockPath();
+    }
+
+    private static string UseDefaultBedrockPath()
+    {
+        try
+        {
+            var result = BedrockPathValidator.EnsureDefaultDirectory();
+            RegistryHelper.SetValue("MinecraftBENeteasePath", result);
+            WpfConfig.BedrockDirectory = result;
+            PluginLog.Debug("Game", () => "使用默认基岩版目录: " + result);
+            return result;
+        }
+        catch (Exception exception) when (exception is IOException || exception is UnauthorizedAccessException ||
+                                          exception is ArgumentException || exception is NotSupportedException ||
+                                          exception is InvalidOperationException ||
+                                          exception is TypeInitializationException ||
+                                          exception is System.Security.SecurityException)
+        {
+            PluginLog.Error("Game", exception, "无法创建默认基岩版目录。");
+            return string.Empty;
+        }
     }
 }

@@ -2,10 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.IO;
+using System.Net.Http;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Web;
 using CefSharp;
+using Mcl.Core.Dotnetdetour.Features.Browser;
 using Mcl.Core.Dotnetdetour.Utilities.Diagnostics;
 
 namespace Mcl.Core.Dotnetdetour.Utilities.Network;
@@ -42,6 +45,10 @@ internal static class CefBrowserRequest
 {
     private const int DefaultTimeoutMs = 30000;
     private static IRequestContext _sessionContext;
+    private static readonly object WebView2CookieGate = new object();
+    private static System.Net.CookieContainer _webView2Cookies;
+    private static HttpClient _webView2HttpClientStopOnRedirect;
+    private static HttpClient _webView2HttpClientFollowRedirects;
 
     /// <summary>
     /// Binds the shared session to the host browser's request context so these requests reuse the
@@ -61,6 +68,22 @@ internal static class CefBrowserRequest
     /// </summary>
     public static async Task<string> GetCookieHeaderAsync(string url, int timeoutMs = 5000)
     {
+        // WebView2 uses its own cookie jar. The 4399 flow's browser-style requests below share this
+        // managed jar, so the login POST still receives the session cookies set by earlier requests.
+        if (WebView2Runtime.IsActive)
+        {
+            try
+            {
+                var jar = GetWebView2Cookies();
+                return jar.GetCookieHeader(new Uri(url)) ?? string.Empty;
+            }
+            catch (Exception ex)
+            {
+                PluginLog.Warn("Auth", $"Browser cookie read failed: {ex.Message}");
+                return string.Empty;
+            }
+        }
+
         var completion = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
         try
         {
@@ -121,6 +144,13 @@ internal static class CefBrowserRequest
     {
         if (string.IsNullOrEmpty(url)) return Fail("request url is empty");
 
+        // When the WebView2 browser backend is active CEF is never initialized. CefBrowserRequest is
+        // only used by the 4399 login flow; keep it working with a managed HTTP session instead of
+        // waiting five seconds for Cef.IsInitialized and failing with a misleading captcha error.
+        if (WebView2Runtime.IsActive)
+            return await SendViaManagedHttpAsync(url, method, body, contentType, headers, stopOnRedirect, timeoutMs)
+                .ConfigureAwait(false);
+
         if (!await WaitForCefAsync().ConfigureAwait(false))
             return Fail("CefSharp is not initialized");
 
@@ -179,6 +209,127 @@ internal static class CefBrowserRequest
         PluginLog.Debug("Auth",
             $"Browser {method} request finished: {SafeUrl(url)} status={response.StatusCode} failed={response.Failed} length={response.Body?.Length ?? 0}");
         return response;
+    }
+
+    private static System.Net.CookieContainer GetWebView2Cookies()
+    {
+        lock (WebView2CookieGate)
+        {
+            return _webView2Cookies ?? (_webView2Cookies = new System.Net.CookieContainer());
+        }
+    }
+
+    private static HttpClient GetWebView2HttpClient(bool stopOnRedirect)
+    {
+        lock (WebView2CookieGate)
+        {
+            if (stopOnRedirect)
+            {
+                return _webView2HttpClientStopOnRedirect ?? (_webView2HttpClientStopOnRedirect = CreateWebView2HttpClient(false));
+            }
+
+            return _webView2HttpClientFollowRedirects ?? (_webView2HttpClientFollowRedirects = CreateWebView2HttpClient(true));
+        }
+    }
+
+    private static HttpClient CreateWebView2HttpClient(bool allowAutoRedirect)
+    {
+        // Mirror UrlRequestFlags.StopOnRedirect: default callers want the 3xx response and its
+        // Location header, while callers that explicitly disable it expect the redirect to be followed.
+        var handler = new HttpClientHandler
+        {
+            AllowAutoRedirect = allowAutoRedirect,
+            AutomaticDecompression = System.Net.DecompressionMethods.GZip | System.Net.DecompressionMethods.Deflate,
+            CookieContainer = GetWebView2Cookies(),
+            UseCookies = true
+        };
+        return new HttpClient(handler) { Timeout = Timeout.InfiniteTimeSpan };
+    }
+
+    /// <summary>
+    ///     Managed replacement for the CEF UrlRequest path used by the 4399 login flow. The shared
+    ///     CookieContainer keeps the captcha/OAuth priming requests and the login POST on one session.
+    /// </summary>
+    private static async Task<CefBrowserResponse> SendViaManagedHttpAsync(string url, string method, string body,
+        string contentType, IDictionary<string, string> headers, bool stopOnRedirect, int timeoutMs)
+    {
+        try
+        {
+            using (var request = new HttpRequestMessage(new HttpMethod(method ?? "GET"), url))
+            {
+                foreach (var header in CefBrowserProfile.BaseHeaders())
+                    request.Headers.TryAddWithoutValidation(header.Key, header.Value);
+                if (headers != null)
+                {
+                    foreach (var header in headers)
+                    {
+                        if (string.Equals(header.Key, "Content-Type", StringComparison.OrdinalIgnoreCase) &&
+                            body != null)
+                            continue;
+                        request.Headers.TryAddWithoutValidation(header.Key, header.Value);
+                    }
+                }
+
+                if (body != null)
+                    request.Content = new StringContent(body, Encoding.UTF8,
+                        string.IsNullOrEmpty(contentType) ? "application/x-www-form-urlencoded" : contentType);
+
+                using (var timeout = new CancellationTokenSource(timeoutMs > 0 ? timeoutMs : DefaultTimeoutMs))
+                using (var response = await GetWebView2HttpClient(stopOnRedirect)
+                           .SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token)
+                           .ConfigureAwait(false))
+                {
+                    var result = new CefBrowserResponse
+                    {
+                        StatusCode = (int)response.StatusCode,
+                        StatusText = response.ReasonPhrase ?? string.Empty,
+                        MimeType = response.Content?.Headers?.ContentType?.MediaType,
+                        Headers = new NameValueCollection(),
+                        Failed = false
+                    };
+
+                    foreach (var header in response.Headers)
+                        result.Headers.Add(header.Key, string.Join(", ", header.Value));
+                    if (response.Content != null)
+                    {
+                        foreach (var header in response.Content.Headers)
+                        {
+                            if (result.Headers[header.Key] == null)
+                                result.Headers.Add(header.Key, string.Join(", ", header.Value));
+                        }
+                    }
+
+                    // HttpClient may expose a relative Location; the flow passes this value straight
+                    // into the next GetAsync call, so make it absolute like the CEF response header.
+                    var location = response.Headers.Location;
+                    if (location != null)
+                    {
+                        if (!location.IsAbsoluteUri && Uri.TryCreate(url, UriKind.Absolute, out var baseUri))
+                            location = new Uri(baseUri, location);
+                        result.Headers.Set("Location", location.ToString());
+                    }
+
+                    var bytes = response.Content == null
+                        ? Array.Empty<byte>()
+                        : await response.Content.ReadAsByteArrayAsync().ConfigureAwait(false);
+                    result.RawBytes = bytes;
+                    result.Body = bytes.Length == 0 ? string.Empty : Encoding.UTF8.GetString(bytes);
+                    PluginLog.Debug("Auth",
+                        $"Managed {method} finished: {SafeUrl(url)} status={result.StatusCode} length={bytes.Length}");
+                    return result;
+                }
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            PluginLog.Warn("Auth", $"Managed {method} request timed out after {timeoutMs}ms: {SafeUrl(url)}");
+            return Fail("request timed out");
+        }
+        catch (Exception ex)
+        {
+            PluginLog.Warn("Auth", $"Managed {method} request failed: {SafeUrl(url)}: {ex.Message}");
+            return Fail("managed request failed: " + ex.Message);
+        }
     }
 
     /// <summary>

@@ -20,6 +20,8 @@ public static class ConfigManager
         new ConfigEntry("MemoryOptimize", nameof(WpfConfig.OptimizeMemoryBeforeLaunch), "游戏启动前进行内存优化", "常规"),
         new ConfigEntry("IsWindowTopMost", nameof(WpfConfig.KeepWindowsOnTop), "窗口保持在最上层", "常规"),
         new ConfigEntry("ShowWindowsNotify", nameof(WpfConfig.EnableChatNotifications), "聊天显示系统原生通知", "常规"),
+        new ConfigEntry("UseWebView2", nameof(WpfConfig.UseWebView2), "使用 WebView2 浏览器内核（实验性，重启生效）", "常规",
+            helpText: "默认关闭，保持 CefSharp。开启后由系统 Microsoft Edge WebView2 Runtime 承载启动器内网页；若未安装 WebView2 Runtime 会自动回退到 CefSharp 并记录警告。开启后支持网页右键菜单与 DevTools（F12、Ctrl+Shift+I 或右键菜单的“检查”）；保存后需重启启动器。"),
         new ConfigEntry("IsBypassGameUpdate_Bedrock", nameof(WpfConfig.SkipBedrockUpdates), "绕过基岩版更新", "基岩版"),
         new ConfigEntry("BedrockPath", nameof(WpfConfig.BedrockDirectory), "基岩版目录", "基岩版",
             helpText: BedrockPathValidator.HelpText, editor: "folder"),
@@ -140,6 +142,7 @@ public static class ConfigManager
         {
             if (!File.Exists(ConfigFilePath))
             {
+                if (string.IsNullOrWhiteSpace(WpfConfig.BedrockDirectory)) EnsureDefaultBedrockDirectory();
                 ApplyLoggingSettings();
                 return;
             }
@@ -149,6 +152,7 @@ public static class ConfigManager
                 var values = JObject.Parse(File.ReadAllText(ConfigFilePath));
                 _unknownValues = (JObject)values.DeepClone();
                 var invalidCacheSetting = false;
+                var useDefaultBedrockDirectory = false;
                 foreach (var entry in Registry)
                 {
                     // Old keys take precedence when both names occur in an existing file.
@@ -158,7 +162,15 @@ public static class ConfigManager
                     if (value == null) continue;
                     try
                     {
-                        var converted = entry.ConvertValue(GetScalar(value));
+                        var scalar = GetScalar(value);
+                        if (entry.FieldName == nameof(WpfConfig.BedrockDirectory) &&
+                            scalar is string bedrockDirectory && string.IsNullOrWhiteSpace(bedrockDirectory))
+                        {
+                            useDefaultBedrockDirectory = true;
+                            continue;
+                        }
+
+                        var converted = entry.ConvertValue(scalar);
                         Validate(entry, converted);
                         entry.SetValue(converted);
                     }
@@ -182,11 +194,15 @@ public static class ConfigManager
                     PluginLog.Warn("Config",
                         "Invalid cache configuration; both file automation switches were disabled.");
                 }
+
+                if (useDefaultBedrockDirectory || string.IsNullOrWhiteSpace(WpfConfig.BedrockDirectory))
+                    EnsureDefaultBedrockDirectory();
             }
             catch (Exception exception) when (exception is IOException || exception is UnauthorizedAccessException ||
                                               exception is JsonException)
             {
                 PluginLog.Error("Config", exception, "无法读取配置，保留当前值且不覆盖原文件。");
+                if (string.IsNullOrWhiteSpace(WpfConfig.BedrockDirectory)) EnsureDefaultBedrockDirectory();
             }
         }
 
@@ -212,6 +228,8 @@ public static class ConfigManager
                 if (!updates.TryGetValue(entry.Key, out var value) &&
                     !updates.TryGetValue(entry.FieldName, out value)) continue;
                 var converted = entry.ConvertValue(value is JToken token ? GetScalar(token) : value);
+                if (entry.FieldName == nameof(WpfConfig.BedrockDirectory))
+                    converted = ResolveBedrockDirectory((string)converted);
                 Validate(entry, converted);
                 pending[entry] = converted;
             }
@@ -230,6 +248,43 @@ public static class ConfigManager
     {
         if (!(token is JValue value)) throw new ArgumentException("配置值必须是文本、布尔值或整数。");
         return value.Value;
+    }
+
+    private static string ResolveBedrockDirectory(string directory)
+    {
+        if (!string.IsNullOrWhiteSpace(directory)) return directory;
+        try
+        {
+            var defaultDirectory = BedrockPathValidator.EnsureDefaultDirectory();
+            PluginLog.Debug("Config", () => "基岩版目录为空，使用默认目录: " + defaultDirectory);
+            return defaultDirectory;
+        }
+        catch (Exception exception) when (exception is IOException || exception is UnauthorizedAccessException ||
+                                          exception is ArgumentException || exception is NotSupportedException ||
+                                          exception is InvalidOperationException ||
+                                          exception is TypeInitializationException ||
+                                          exception is System.Security.SecurityException)
+        {
+            throw new ArgumentException("无法创建默认基岩版目录：" + exception.GetBaseException().Message, exception);
+        }
+    }
+
+    private static void EnsureDefaultBedrockDirectory()
+    {
+        try
+        {
+            var defaultDirectory = BedrockPathValidator.EnsureDefaultDirectory();
+            WpfConfig.BedrockDirectory = defaultDirectory;
+            PluginLog.Debug("Config", () => "基岩版目录为空，使用默认目录: " + defaultDirectory);
+        }
+        catch (Exception exception) when (exception is IOException || exception is UnauthorizedAccessException ||
+                                          exception is ArgumentException || exception is NotSupportedException ||
+                                          exception is InvalidOperationException ||
+                                          exception is TypeInitializationException ||
+                                          exception is System.Security.SecurityException)
+        {
+            PluginLog.Warn("Config", "无法创建默认基岩版目录: " + exception.GetBaseException().Message);
+        }
     }
 
     private static void Validate(ConfigEntry entry, object value)

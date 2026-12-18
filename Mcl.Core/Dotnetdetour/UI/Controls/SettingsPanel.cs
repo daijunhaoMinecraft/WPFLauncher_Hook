@@ -502,6 +502,10 @@ public sealed class SettingsPanel : UserControl
                         ? (string)((ComboBoxItem)choice.SelectedItem).Tag
                         : ((TextBox)pair.Value).Text);
             ConfigManager.Update(values);
+            var bedrockEntry = ConfigManager.Registry.First(
+                entry => entry.FieldName == nameof(WpfConfig.BedrockDirectory));
+            if (_editors[bedrockEntry] is TextBox bedrockEditor)
+                bedrockEditor.Text = WpfConfig.BedrockDirectory;
             configurationSaved = true;
             UpdateManager.CurrentConfig.DisableLauncherUpdate = _disableLauncherUpdates.IsChecked == true;
             UpdateManager.CurrentConfig.DisableUpdate = _disableHookUpdates.IsChecked == true;
